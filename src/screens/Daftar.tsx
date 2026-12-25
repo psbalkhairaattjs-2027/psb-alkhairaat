@@ -50,7 +50,7 @@ export default function Daftar({ selesai }: { selesai: (no: string, hp: string) 
     if (!jenjang) return setGalat('Pilih jenjang terlebih dahulu.');
     if (!f.nama?.trim()) return setGalat('Nama lengkap santri wajib diisi.');
     if (!f.hpWali?.replace(/[^0-9]/g, '') || f.hpWali.replace(/[^0-9]/g, '').length < 9) return setGalat('Nomor HP/WA wali wajib diisi dengan benar.');
-    if (!berkas.kk || !berkas.akte || !berkas.foto || !berkas.ktp) return setGalat('KK, akte, KTP orang tua, dan pas foto wajib diunggah.');
+    if (DAFTAR_BERKAS.some(([k]) => !berkas[k])) return setGalat('Semua berkas wajib diunggah: KK, akte, KTP orang tua, SKL, dan pas foto.');
     setMemuat(true);
     try {
       const r = await panggil<{ noDaftar: string }>('daftar', { data: { ...f, jenjang, berkas, buktiDP } });
@@ -96,9 +96,9 @@ export default function Daftar({ selesai }: { selesai: (no: string, hp: string) 
 
       <Kartu>
         <Text style={{ fontWeight: '700', fontSize: 17, marginBottom: 4, color: WARNA.teks }}>Unggah berkas</Text>
-        <Teks lembut style={{ marginBottom: 12 }}>Semua berkas wajib. SKL boleh menyusul saat daftar ulang.</Teks>
+        <Teks lembut style={{ marginBottom: 12 }}>Semua berkas wajib diunggah.</Teks>
         {DAFTAR_BERKAS.map(([k, l]) => (
-          <PilihFile key={k} label={l + (k !== 'skl' ? ' *' : '')} berkas={berkas[k]} onPilih={(b) => setBerkas((o) => ({ ...o, [k]: b }))} />
+          <PilihFile key={k} label={l + ' *'} berkas={berkas[k]} onPilih={(b) => setBerkas((o) => ({ ...o, [k]: b }))} />
         ))}
       </Kartu>
 

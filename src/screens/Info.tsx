@@ -269,8 +269,7 @@ export default function Info({ buka }: { buka: (l: Layar) => void }) {
                 <Text style={{ fontWeight: '700', fontSize: 13, color: wajib ? WARNA.bahaya : WARNA.teksLembut }}>{wajib ? 'Wajib' : 'Jika ada'}</Text>
               </View>
             ))}
-            <Teks lembut style={{ marginTop: 8 }}>SKL boleh menyusul saat daftar ulang, karena biasanya baru terbit setelah kelulusan.</Teks>
-            <Teks lembut style={{ marginTop: 4 }}>Materai 10.000 dibawa saat menandatangani surat pernyataan, sehari sebelum hari masuk.</Teks>
+            <Teks lembut style={{ marginTop: 8 }}>Materai 10.000 dibawa saat menandatangani surat pernyataan, sehari sebelum hari masuk.</Teks>
           </Kartu>
           <Kartu style={{ flex: 1 }}>
             <Text style={{ fontWeight: '800', fontSize: 17, color: WARNA.teks, marginBottom: 4 }}>Bayar bisa dicicil 3 kali</Text>
