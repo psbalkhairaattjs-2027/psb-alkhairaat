@@ -48,8 +48,8 @@ const RINCIAN_MASUK: [string, string][] = [
   ['Seragam sekolah dan kelengkapan asrama (ranjang, kasur busa, bantal, lemari pakaian)', ''],
   ['SPP bulan pertama (SPP, makan 3 kali sehari, ekstrakurikuler)', ''],
 ];
-const REK_SMP = { bank: 'Bank BPD', nomor: '0072206053', atasNama: 'SMP AL-KHAIRAAT' };
-const REK_MA = { bank: 'Bank BPD', nomor: '0072206045', atasNama: 'MA AL-KHAIRAAT' };
+const REK_SMP = { bank: 'Bank BPD Kaltimtara', nomor: '0072206053', atasNama: 'SMP AL-KHAIRAAT' };
+const REK_MA = { bank: 'Bank BPD Kaltimtara', nomor: '0072206045', atasNama: 'MA AL-KHAIRAAT' };
 
 export const BIAYA: RincianBiaya[] = [
   { jenjang: 'SMP putra', total: 'Rp 7.500.000', rincian: RINCIAN_MASUK, rekening: REK_SMP },

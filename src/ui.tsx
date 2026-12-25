@@ -58,6 +58,47 @@ export function Isian({
   );
 }
 
+// Angka -> kata, untuk membantu wali memastikan nominal yang diketik benar.
+export function terbilang(n: number): string {
+  const satuan = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+  const t = (x: number): string => {
+    if (x < 12) return satuan[x];
+    if (x < 20) return t(x - 10) + ' belas';
+    if (x < 100) return t(Math.floor(x / 10)) + ' puluh' + (x % 10 ? ' ' + t(x % 10) : '');
+    if (x < 200) return 'seratus' + (x - 100 ? ' ' + t(x - 100) : '');
+    if (x < 1000) return t(Math.floor(x / 100)) + ' ratus' + (x % 100 ? ' ' + t(x % 100) : '');
+    if (x < 2000) return 'seribu' + (x - 1000 ? ' ' + t(x - 1000) : '');
+    if (x < 1e6) return t(Math.floor(x / 1000)) + ' ribu' + (x % 1000 ? ' ' + t(x % 1000) : '');
+    if (x < 1e9) return t(Math.floor(x / 1e6)) + ' juta' + (x % 1e6 ? ' ' + t(x % 1e6) : '');
+    return t(Math.floor(x / 1e9)) + ' miliar' + (x % 1e9 ? ' ' + t(x % 1e9) : '');
+  };
+  return n > 0 ? t(n) : '';
+}
+
+// Isian nominal rupiah: ditampilkan bertitik (3.750.000), disimpan sebagai angka saja ("3750000").
+export function IsianRupiah({ label, value, onChangeText }: { label: string; value: string; onChangeText: (angka: string) => void }) {
+  const angka = value.replace(/[^0-9]/g, '').replace(/^0+/, '');
+  const tampil = angka ? Number(angka).toLocaleString('id-ID') : '';
+  return (
+    <View style={{ marginBottom: 14 }}>
+      <Text style={s.label}>{label}</Text>
+      <View style={[s.input, { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 0 }]}>
+        <Text style={{ paddingHorizontal: 12, fontWeight: '700', color: WARNA.teksLembut }}>Rp</Text>
+        <TextInput
+          accessibilityLabel={label}
+          value={tampil}
+          onChangeText={(t) => onChangeText(t.replace(/[^0-9]/g, '').slice(0, 11))}
+          placeholder="0"
+          placeholderTextColor="#8A958F"
+          keyboardType="numeric"
+          style={{ flex: 1, height: '100%', fontSize: 17, fontWeight: '700', color: WARNA.teks, paddingRight: 12 }}
+        />
+      </View>
+      {!!angka && <Text style={{ marginTop: 6, fontSize: 13, color: WARNA.teksLembut, fontStyle: 'italic' }}>{terbilang(Number(angka))} rupiah</Text>}
+    </View>
+  );
+}
+
 export function Pilihan<T extends string>({
   label, pilihan, nilai, onPilih,
 }: { label: string; pilihan: readonly T[]; nilai: T | ''; onPilih: (v: T) => void }) {

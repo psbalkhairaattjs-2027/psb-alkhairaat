@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Berkas, panggil, pilihBerkas } from '../api';
 import { BIAYA, WARNA } from '../config';
-import { Isian, Judul, Kartu, Lencana, Pesan, Teks, Tombol } from '../ui';
+import { Isian, IsianRupiah, Judul, Kartu, Lencana, Pesan, Teks, Tombol } from '../ui';
 import { NAMA_BERKAS } from './Admin';
 import { teksRekening } from './BiayaJenjang';
 
@@ -184,7 +184,7 @@ export default function StatusLayar({ noAwal = '', hpAwal = '' }: { noAwal?: str
           ) : (
             <Teks lembut style={{ marginBottom: 14 }}>Transfer ke rekening jenjang {hasil.santri.jenjang}. Tanyakan nomor rekening ke panitia jika belum tahu.</Teks>
           )}
-          <Isian label="Nominal yang ditransfer (Rp)" keyboardType="numeric" value={nominal} onChangeText={setNominal} />
+          <IsianRupiah label="Nominal yang ditransfer" value={nominal} onChangeText={setNominal} />
           <View style={{ marginBottom: 12 }}>
             <Tombol
               label={bukti ? `Terpilih: ${bukti.nama}` : 'Pilih foto bukti transfer'}

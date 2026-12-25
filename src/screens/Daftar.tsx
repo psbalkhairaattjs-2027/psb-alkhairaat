@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Berkas, panggil, pilihBerkas } from '../api';
 import { BIAYA, JENJANG, Jenjang, WARNA } from '../config';
-import { Isian, Judul, Kartu, Pesan, Pilihan, Teks, Tombol } from '../ui';
+import { Isian, IsianRupiah, Judul, Kartu, Pesan, Pilihan, Teks, Tombol } from '../ui';
 import { teksRekening } from './BiayaJenjang';
 
 type KunciBerkas = 'kk' | 'akte' | 'ktp' | 'skl' | 'foto';
@@ -303,7 +303,7 @@ export default function Daftar({ selesai, keAtas }: { selesai: (no: string, hp: 
               </View>
             );
           })()}
-          <Isian label="Nominal yang ditransfer (Rp)" keyboardType="numeric" value={f.dpNominal || ''} onChangeText={isi('dpNominal')} />
+          <IsianRupiah label="Nominal yang ditransfer" value={f.dpNominal || ''} onChangeText={isi('dpNominal')} />
           <PilihFile label="Bukti transfer DP" berkas={buktiDP} onPilih={setBuktiDP} />
         </Kartu>
       )}
