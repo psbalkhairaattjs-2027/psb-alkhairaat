@@ -54,7 +54,7 @@ export default function App() {
         <View style={{ maxWidth: 960, width: '100%', alignSelf: 'center', paddingHorizontal: 20 }}>
           {layar === 'beranda' && <Beranda buka={setLayar} />}
           {layar === 'info' && <Info buka={setLayar} />}
-          {layar === 'daftar' && <Daftar selesai={(no, hp) => { setNoBaru(no); setHpBaru(hp); setTersalin(false); setLayar('berhasil'); }} />}
+          {layar === 'daftar' && <Daftar keAtas={() => gulir.current?.scrollTo({ y: 0, animated: false })} selesai={(no, hp) => { setNoBaru(no); setHpBaru(hp); setTersalin(false); setLayar('berhasil'); }} />}
           {layar === 'status' && <Status noAwal={noBaru} hpAwal={hpBaru} />}
           {layar === 'bendahara' && <Bendahara />}
           {layar === 'berhasil' && (

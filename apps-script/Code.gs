@@ -8,15 +8,35 @@ var SPREADSHEET_ID = '1pHnk7S1dhUlPDbR1VPeiFbymk-4qvtmlqBFwyGUyp2o'; // Data PSB
 var SHEET_NAME = 'Pendaftar';
 var FOLDER_NAME = 'Berkas PSB 2027-2028';
 
-var KOLOM = [
-  'NoDaftar', 'Waktu', 'Jenjang', 'Nama', 'TempatLahir', 'TanggalLahir',
-  'AsalSekolah', 'Alamat', 'Daerah', 'NamaAyah', 'NamaIbu', 'NamaWali', 'HPWali',
-  'Prestasi', 'Hobi', 'MinatBakat',
-  'KK', 'Akte', 'KTPOrangTua', 'SKL', 'Foto', 'StatusBerkas',
-  'DP_Nominal', 'DP_Bukti', 'DP_Status',
-  'C2_Nominal', 'C2_Bukti', 'C2_Status',
-  'Lunas_Status', 'L_Nominal', 'L_Bukti'
+// Urutan kolom Data santri dan Data wali sama dengan formulir SSMS,
+// supaya baris bisa disalin langsung ke SSMS.
+var KOLOM_SANTRI = [
+  'Unit', 'AsalSekolah', 'NISN', 'Nama', 'NamaDepan', 'NamaBelakang', 'NamaPanggilan',
+  'JenisKelamin', 'Foto', 'TempatLahir', 'TanggalLahir', 'TanggalMasuk',
+  'TinggiBadan', 'BeratBadan', 'GolonganDarah', 'Hobi', 'PenyakitKelainan', 'Agama',
+  'WargaNegara', 'AnakKe', 'SaudaraKandung', 'SaudaraTiri', 'SaudaraAngkat',
+  'YatimPiatu', 'Bahasa', 'Email', 'NoTelpon', 'NoHp', 'Alamat',
+  'Provinsi', 'Kota', 'Kecamatan', 'Kelurahan', 'Tinggal'
 ];
+var KOLOM_WALI = [
+  'NamaWali', 'TempatLahirWali', 'TanggalLahirWali', 'AgamaWali', 'WargaNegaraWali',
+  'PendidikanWali', 'PekerjaanWali', 'PenghasilanWali', 'EmailWali', 'NoTelpWali',
+  'HPWali', 'AlamatWali', 'ProvinsiWali', 'KotaWali', 'KecamatanWali', 'KelurahanWali'
+];
+var KOLOM_TAMBAHAN = ['NamaAyah', 'NamaIbu', 'Prestasi', 'MinatBakat'];
+
+var KOLOM = ['NoDaftar', 'Waktu', 'Jenjang']
+  .concat(KOLOM_SANTRI, KOLOM_WALI, KOLOM_TAMBAHAN, [
+    'KK', 'Akte', 'KTPOrangTua', 'SKL', 'StatusBerkas',
+    'DP_Nominal', 'DP_Bukti', 'DP_Status',
+    'C2_Nominal', 'C2_Bukti', 'C2_Status',
+    'Lunas_Status', 'L_Nominal', 'L_Bukti'
+  ]);
+
+// Isian yang diketik wali (selain berkas dan kolom yang diisi sistem/panitia).
+var ISIAN_WALI = KOLOM_SANTRI.concat(KOLOM_WALI, KOLOM_TAMBAHAN).filter(function (k) {
+  return ['Unit', 'JenisKelamin', 'Foto', 'TanggalMasuk', 'HPWali'].indexOf(k) < 0;
+});
 
 var TAHAP = {
   dp: { nominal: 'DP_Nominal', bukti: 'DP_Bukti', status: 'DP_Status', label: 'Bukti DP' },
@@ -29,7 +49,16 @@ var KODE_JENJANG = { 'SMP putra': 'SMPA', 'SMP putri': 'SMPI', 'MA': 'MA' };
 /** Jalankan sekali dari editor Apps Script untuk menyiapkan Sheet, folder, dan PIN. */
 function setup() {
   var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+  var sh = ss.getSheetByName(SHEET_NAME);
+  if (sh && sh.getLastRow() > 1) {
+    var lama = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].join('|');
+    if (lama !== KOLOM.join('|')) {
+      // Kolom berubah: tab lama disimpan dengan nama lain, tidak dihapus.
+      sh.setName(SHEET_NAME + ' lama ' + Utilities.formatDate(new Date(), 'Asia/Makassar', 'yyyy-MM-dd HH.mm'));
+      sh = null;
+    }
+  }
+  if (!sh) sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME, 0);
   sh.getRange(1, 1, 1, KOLOM.length).setValues([KOLOM]).setFontWeight('bold');
   sh.setFrozenRows(1);
   folderUtama_();
@@ -64,7 +93,7 @@ function doPost(e) {
 /* ---------- Pendaftaran ---------- */
 
 function daftar_(d) {
-  if (!d || !d.nama || !d.hpWali || !KODE_JENJANG[d.jenjang]) {
+  if (!d || !d.isian || !d.isian.Nama || !d.hpWali || !KODE_JENJANG[d.jenjang]) {
     return { ok: false, pesan: 'Nama, jenjang, dan nomor HP wali wajib diisi.' };
   }
   var lock = LockService.getScriptLock();
@@ -72,20 +101,18 @@ function daftar_(d) {
   try {
     var sh = sheet_();
     var no = nomorBaru_(sh, d.jenjang);
-    var folder = folderSantri_(no, d.nama);
+    var folder = folderSantri_(no, String(d.isian.Nama).trim());
     var link = function (f, label) { return f ? simpanFile_(folder, f, label) : ''; };
     var baris = {
-      NoDaftar: no, Waktu: new Date(), Jenjang: d.jenjang, Nama: d.nama,
-      TempatLahir: d.tempatLahir || '', TanggalLahir: d.tanggalLahir || '',
-      AsalSekolah: d.asalSekolah || '', Alamat: d.alamat || '', Daerah: d.daerah || '',
-      NamaAyah: d.namaAyah || '', NamaIbu: d.namaIbu || '', NamaWali: d.namaWali || '',
+      NoDaftar: no, Waktu: new Date(), Jenjang: d.jenjang,
+      Unit: d.jenjang === 'MA' ? 'MA' : 'SMP',
+      JenisKelamin: d.jenjang === 'SMP putri' ? 'Perempuan' : 'Laki-laki',
       HPWali: "'" + normalHP_(d.hpWali),
-      Prestasi: d.prestasi || '', Hobi: d.hobi || '', MinatBakat: d.minatBakat || '',
+      Foto: link(d.berkas && d.berkas.foto, 'Foto'),
       KK: link(d.berkas && d.berkas.kk, 'KK'),
       Akte: link(d.berkas && d.berkas.akte, 'Akte'),
       KTPOrangTua: link(d.berkas && d.berkas.ktp, 'KTP orang tua'),
       SKL: link(d.berkas && d.berkas.skl, 'SKL'),
-      Foto: link(d.berkas && d.berkas.foto, 'Foto'),
       StatusBerkas: 'Perlu dicek',
       DP_Nominal: d.dpNominal || '',
       DP_Bukti: link(d.buktiDP, 'Bukti DP'),
@@ -93,7 +120,12 @@ function daftar_(d) {
       C2_Nominal: '', C2_Bukti: '', C2_Status: 'Belum', Lunas_Status: 'Belum',
       L_Nominal: '', L_Bukti: ''
     };
-    sh.appendRow(KOLOM.map(function (k) { return baris[k]; }));
+    // Tanda ' di depan: angka seperti NISN dan nomor HP tetap utuh (nol di depan tidak hilang).
+    ISIAN_WALI.forEach(function (k) {
+      var v = d.isian && d.isian[k];
+      baris[k] = v ? "'" + String(v).trim() : '';
+    });
+    sh.appendRow(KOLOM.map(function (k) { return baris[k] === undefined ? '' : baris[k]; }));
     return { ok: true, noDaftar: no };
   } finally {
     lock.releaseLock();
