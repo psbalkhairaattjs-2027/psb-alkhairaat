@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "psb-alkhairaat",
+    "name": "PSB Alkhairaat",
     "slug": "psb-alkhairaat",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -16,10 +16,20 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "id.alkhairaat.psb"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "name": "PSB Alkhairaat Tanjung Selor",
+      "lang": "id"
+    },
+    "owner": "psb-alkhairaat",
+    "extra": {
+      "eas": {
+        "projectId": "1ebb2ed3-df6e-4c50-bd8b-2ef0c96c3532"
+      }
     }
   }
 }
