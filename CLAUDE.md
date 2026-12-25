@@ -57,7 +57,7 @@ Selesai:
 - Tombol WhatsApp admin per jenjang (`WA_ADMIN` di `src/config.ts`, komponen `TombolWA.tsx`) di Beranda dan Tentang Kami; tombol Instagram, Facebook, TikTok (`MEDSOS` di `src/info.ts`).
 
 Menunggu dari Ustadz:
-- Nama bank rekening SMP dan MA (nomor dan atas nama sudah ada di `BIAYA`).
+
 - Angka rincian per item biaya masuk: total Rp 7.500.000 benar, tetapi rincian dari panitia berjumlah Rp 7.450.000 (salah ketik dari data tahun lalu), jadi angka per item belum ditampilkan.
 - Jawaban resmi tanya-jawab (menjenguk, HP, jadwal pulang, dan lainnya) → `TANYA_JAWAB` di `src/config.ts`. Jangan mengarang jawaban.
 
