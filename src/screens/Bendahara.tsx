@@ -7,14 +7,14 @@ import { Isian, Judul, Kartu, Lencana, Pesan, Teks, Tombol } from '../ui';
 type Tahap = { nominal: string; bukti: string; status: string };
 type Santri = {
   noDaftar: string; nama: string; jenjang: string; hp: string; namaWali: string;
-  dp: Tahap; cicilan2: Tahap; lunas: string;
+  dp: Tahap; cicilan2: Tahap; lunas: Tahap;
 };
 
 const FILTER = ['Semua', 'Perlu dicek', 'Belum lunas'] as const;
 
 function pesanPengingat(s: Santri): string {
-  const tahap = s.dp.status === 'Belum' ? 'DP (cicilan 1)' : s.cicilan2.status === 'Belum' ? 'cicilan kedua (daftar ulang)' : 'pelunasan pada hari masuk';
-  return `Assalamu'alaikum Bapak/Ibu ${s.namaWali || ''}. Kami dari panitia PSB Pondok Pesantren Alkhairaat Tanjung Selor mengingatkan pembayaran ${tahap} untuk ananda ${s.nama} (${s.noDaftar}). Pembayaran lewat transfer ke rekening jenjang ${s.jenjang}, lalu kirim buktinya. Terima kasih.`;
+  const tahap = s.dp.status !== 'Sudah dicek' ? 'DP (cicilan 1)' : s.cicilan2.status !== 'Sudah dicek' ? 'cicilan kedua (daftar ulang)' : 'pelunasan pada hari masuk';
+  return `Assalamu'alaikum Bapak/Ibu ${s.namaWali || ''}. Kami dari panitia PSB Pondok Pesantren Alkhairaat Tanjung Selor mengingatkan pembayaran ${tahap} untuk ananda ${s.nama} (${s.noDaftar}). Pembayaran lewat transfer ke rekening jenjang ${s.jenjang}, lalu kirim buktinya lewat menu Cek status di web PSB. Terima kasih.`;
 }
 
 export default function Bendahara() {
@@ -41,16 +41,16 @@ export default function Bendahara() {
   }
 
   const tampil = useMemo(() => daftar.filter((s) => {
-    if (filter === 'Perlu dicek') return s.dp.status === 'Perlu dicek' || s.cicilan2.status === 'Perlu dicek';
-    if (filter === 'Belum lunas') return s.lunas !== 'Lunas';
+    if (filter === 'Perlu dicek') return [s.dp, s.cicilan2, s.lunas].some((t) => t.status === 'Perlu dicek');
+    if (filter === 'Belum lunas') return s.lunas.status !== 'Lunas';
     return true;
   }), [daftar, filter]);
 
   const jumlah = {
     total: daftar.length,
     dp: daftar.filter((s) => s.dp.status === 'Sudah dicek').length,
-    cek: daftar.filter((s) => s.dp.status === 'Perlu dicek' || s.cicilan2.status === 'Perlu dicek').length,
-    lunas: daftar.filter((s) => s.lunas === 'Lunas').length,
+    cek: daftar.filter((s) => [s.dp, s.cicilan2, s.lunas].some((t) => t.status === 'Perlu dicek')).length,
+    lunas: daftar.filter((s) => s.lunas.status === 'Lunas').length,
   };
 
   if (!peran) {
@@ -103,7 +103,7 @@ export default function Bendahara() {
             <Text style={{ fontWeight: '700', fontSize: 16, color: WARNA.teks }}>{s.nama}</Text>
             <Teks lembut style={{ fontSize: 13 }}>{s.noDaftar} · {s.jenjang} · Wali: {s.namaWali || '-'}</Teks>
           </View>
-          {([['DP', 'dp', s.dp], ['Cicilan 2', 'cicilan2', s.cicilan2]] as const).map(([label, kunci, t]) => (
+          {([['DP', 'dp', s.dp], ['Cicilan 2', 'cicilan2', s.cicilan2], ['Pelunasan', 'lunas', s.lunas]] as const).map(([label, kunci, t]) => (
             <View key={kunci} style={{ borderTopWidth: 1, borderTopColor: WARNA.garis, paddingTop: 10, gap: 8 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <Teks>{label}{t.nominal ? ` · Rp${Number(t.nominal).toLocaleString('id-ID')}` : ''}</Teks>
@@ -116,13 +116,12 @@ export default function Bendahara() {
               </View>
             </View>
           ))}
-          <View style={{ borderTopWidth: 1, borderTopColor: WARNA.garis, paddingTop: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-            <View style={{ flexDirection: 'row', gap: 6 }}><Teks>Pelunasan:</Teks><Lencana status={s.lunas} /></View>
-            <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-              {s.lunas !== 'Lunas' && <Tombol label="Tandai lunas" jenis="garis" kecil onPress={() => tandai(s, 'lunas', 'Lunas')} />}
-              {s.lunas !== 'Lunas' && <Tombol label="Ingatkan via WA" jenis="emas" kecil onPress={() => Linking.openURL(linkWA(s.hp, pesanPengingat(s)))} />}
+          {s.lunas.status !== 'Lunas' && (
+            <View style={{ borderTopWidth: 1, borderTopColor: WARNA.garis, paddingTop: 10, flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+              <Tombol label="Tandai lunas" jenis="garis" kecil onPress={() => tandai(s, 'lunas', 'Lunas')} />
+              <Tombol label="Ingatkan via WA" jenis="emas" kecil onPress={() => Linking.openURL(linkWA(s.hp, pesanPengingat(s)))} />
             </View>
-          </View>
+          )}
         </Kartu>
       ))}
     </View>

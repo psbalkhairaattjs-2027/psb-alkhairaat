@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { WARNA } from './src/config';
 import { Judul, Kartu, Teks, Tombol } from './src/ui';
@@ -19,6 +19,8 @@ const MENU: [Layar, string][] = [
 export default function App() {
   const [layar, setLayar] = useState<Layar>('beranda');
   const [noBaru, setNoBaru] = useState('');
+  const [hpBaru, setHpBaru] = useState('');
+  const [tersalin, setTersalin] = useState(false);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: WARNA.latar }}>
@@ -42,17 +44,22 @@ export default function App() {
       <ScrollView contentContainerStyle={{ paddingVertical: 24 }}>
         <View style={{ maxWidth: 960, width: '100%', alignSelf: 'center', paddingHorizontal: 20 }}>
           {layar === 'beranda' && <Beranda buka={setLayar} />}
-          {layar === 'daftar' && <Daftar selesai={(no) => { setNoBaru(no); setLayar('berhasil'); }} />}
-          {layar === 'status' && <Status noAwal={noBaru} />}
+          {layar === 'daftar' && <Daftar selesai={(no, hp) => { setNoBaru(no); setHpBaru(hp); setTersalin(false); setLayar('berhasil'); }} />}
+          {layar === 'status' && <Status noAwal={noBaru} hpAwal={hpBaru} />}
           {layar === 'bendahara' && <Bendahara />}
           {layar === 'berhasil' && (
             <Kartu style={{ gap: 12 }}>
               <Judul>Pendaftaran terkirim</Judul>
               <Teks>Nomor pendaftaran ananda:</Teks>
               <Text style={{ fontSize: 30, fontWeight: '700', color: WARNA.hijau }}>{noBaru}</Text>
-              <Teks lembut>Simpan nomor ini. Pakai nomor ini dan nomor HP wali untuk cek status dan daftar ulang.</Teks>
-              <View style={{ flexDirection: 'row' }}>
-                <Tombol label="Cek status" onPress={() => setLayar('status')} />
+              <Teks lembut>Simpan nomor ini, misalnya dengan menyalin lalu mengirimkannya ke WhatsApp sendiri. Nomor ini dipakai bersama nomor HP wali untuk cek status dan mengirim bukti bayar. Jika lupa, cukup cari dengan nomor HP wali di menu Cek status.</Teks>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+                {Platform.OS === 'web' && (
+                  <Tombol label={tersalin ? 'Nomor tersalin' : 'Salin nomor'} jenis="garis" onPress={async () => {
+                    try { await navigator.clipboard.writeText(noBaru); setTersalin(true); } catch { setTersalin(false); }
+                  }} />
+                )}
+                <Tombol label="Cek status dan kirim bukti bayar" onPress={() => setLayar('status')} />
               </View>
             </Kartu>
           )}

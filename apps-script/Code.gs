@@ -15,8 +15,14 @@ var KOLOM = [
   'KK', 'Akte', 'KTPOrangTua', 'SKL', 'Foto', 'StatusBerkas',
   'DP_Nominal', 'DP_Bukti', 'DP_Status',
   'C2_Nominal', 'C2_Bukti', 'C2_Status',
-  'Lunas_Status'
+  'Lunas_Status', 'L_Nominal', 'L_Bukti'
 ];
+
+var TAHAP = {
+  dp: { nominal: 'DP_Nominal', bukti: 'DP_Bukti', status: 'DP_Status', label: 'Bukti DP' },
+  cicilan2: { nominal: 'C2_Nominal', bukti: 'C2_Bukti', status: 'C2_Status', label: 'Bukti cicilan 2' },
+  lunas: { nominal: 'L_Nominal', bukti: 'L_Bukti', status: 'Lunas_Status', label: 'Bukti pelunasan' }
+};
 
 var KODE_JENJANG = { 'SMP putra': 'SMPA', 'SMP putri': 'SMPI', 'MA': 'MA' };
 
@@ -44,7 +50,8 @@ function doPost(e) {
     var aksi = req.aksi;
     if (aksi === 'daftar') return json_(daftar_(req.data));
     if (aksi === 'status') return json_(status_(req.noDaftar, req.hp));
-    if (aksi === 'unggahCicilan2') return json_(unggahCicilan2_(req));
+    if (aksi === 'unggahBukti') return json_(unggahBukti_(req));
+    if (aksi === 'unggahCicilan2') { req.tahap = 'cicilan2'; return json_(unggahBukti_(req)); }
     if (aksi === 'masuk') return json_(masuk_(req.pin));
     if (aksi === 'daftarBendahara') return json_(daftarBendahara_(req.pin));
     if (aksi === 'tandai') return json_(tandai_(req));
@@ -83,7 +90,8 @@ function daftar_(d) {
       DP_Nominal: d.dpNominal || '',
       DP_Bukti: link(d.buktiDP, 'Bukti DP'),
       DP_Status: d.buktiDP ? 'Perlu dicek' : 'Belum',
-      C2_Nominal: '', C2_Bukti: '', C2_Status: 'Belum', Lunas_Status: 'Belum'
+      C2_Nominal: '', C2_Bukti: '', C2_Status: 'Belum', Lunas_Status: 'Belum',
+      L_Nominal: '', L_Bukti: ''
     };
     sh.appendRow(KOLOM.map(function (k) { return baris[k]; }));
     return { ok: true, noDaftar: no };
@@ -93,6 +101,13 @@ function daftar_(d) {
 }
 
 function status_(noDaftar, hp) {
+  if (!noDaftar) {
+    if (normalHP_(hp).length < 9) return { ok: false, pesan: 'Isi nomor HP wali dengan benar.' };
+    var daftar = semuaBaris_().filter(function (d) { return normalHP_(d.HPWali) === normalHP_(hp); })
+      .map(function (d) { return { noDaftar: d.NoDaftar, nama: d.Nama, jenjang: d.Jenjang }; });
+    if (!daftar.length) return { ok: false, pesan: 'Tidak ada pendaftar dengan nomor HP ini.' };
+    return { ok: true, daftar: daftar };
+  }
   var r = cariBaris_(noDaftar);
   if (!r || normalHP_(r.data.HPWali) !== normalHP_(hp)) {
     return { ok: false, pesan: 'Nomor pendaftaran atau nomor HP tidak cocok.' };
@@ -107,16 +122,18 @@ function status_(noDaftar, hp) {
   };
 }
 
-function unggahCicilan2_(req) {
+function unggahBukti_(req) {
   var r = cariBaris_(req.noDaftar);
   if (!r || normalHP_(r.data.HPWali) !== normalHP_(req.hp)) {
     return { ok: false, pesan: 'Nomor pendaftaran atau nomor HP tidak cocok.' };
   }
+  var t = TAHAP[req.tahap];
+  if (!t) return { ok: false, pesan: 'Tahap pembayaran tidak dikenal.' };
   if (!req.bukti) return { ok: false, pesan: 'Bukti transfer belum dipilih.' };
   var folder = folderSantri_(r.data.NoDaftar, r.data.Nama);
-  setSel_(r.row, 'C2_Bukti', simpanFile_(folder, req.bukti, 'Bukti cicilan 2'));
-  setSel_(r.row, 'C2_Nominal', req.nominal || '');
-  setSel_(r.row, 'C2_Status', 'Perlu dicek');
+  setSel_(r.row, t.bukti, simpanFile_(folder, req.bukti, t.label));
+  setSel_(r.row, t.nominal, req.nominal || '');
+  setSel_(r.row, t.status, 'Perlu dicek');
   return { ok: true };
 }
 
@@ -153,7 +170,7 @@ function daftarBendahara_(pin) {
       namaWali: d.NamaWali || d.NamaAyah || d.NamaIbu,
       dp: { nominal: d.DP_Nominal, bukti: d.DP_Bukti, status: d.DP_Status },
       cicilan2: { nominal: d.C2_Nominal, bukti: d.C2_Bukti, status: d.C2_Status },
-      lunas: d.Lunas_Status
+      lunas: { nominal: d.L_Nominal, bukti: d.L_Bukti, status: d.Lunas_Status }
     });
   }
   return { ok: true, peran: p, santri: hasil };
@@ -165,9 +182,11 @@ function tandai_(req) {
   var r = cariBaris_(req.noDaftar);
   if (!r) return { ok: false, pesan: 'Santri tidak ditemukan.' };
   if (p.jenjang && r.data.Jenjang !== p.jenjang) return { ok: false, pesan: 'Bukan jenjang Anda.' };
-  var kolom = { dp: 'DP_Status', cicilan2: 'C2_Status', lunas: 'Lunas_Status' }[req.tahap];
-  if (!kolom) return { ok: false, pesan: 'Tahap tidak dikenal.' };
-  setSel_(r.row, kolom, req.nilai || 'Sudah dicek');
+  var t = TAHAP[req.tahap];
+  if (!t) return { ok: false, pesan: 'Tahap tidak dikenal.' };
+  var nilai = req.nilai || 'Sudah dicek';
+  if (req.tahap === 'lunas' && nilai === 'Sudah dicek') nilai = 'Lunas';
+  setSel_(r.row, t.status, nilai);
   return { ok: true };
 }
 
@@ -201,6 +220,16 @@ function nomorBaru_(sh, jenjang) {
   var nilai = sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), 1).getValues();
   var jumlah = nilai.filter(function (r) { return String(r[0]).indexOf(kode + '-') === 0; }).length;
   return kode + '-' + ('000' + (jumlah + 1)).slice(-3);
+}
+
+function semuaBaris_() {
+  var nilai = sheet_().getDataRange().getValues();
+  var head = nilai[0];
+  return nilai.slice(1).map(function (row) {
+    var d = {};
+    head.forEach(function (h, j) { d[h] = row[j]; });
+    return d;
+  });
 }
 
 function cariBaris_(noDaftar) {

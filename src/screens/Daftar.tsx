@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Berkas, panggil, pilihBerkas } from '../api';
-import { JENJANG, Jenjang, WARNA } from '../config';
+import { BIAYA, JENJANG, Jenjang, WARNA } from '../config';
 import { Isian, Judul, Kartu, Pesan, Pilihan, Teks, Tombol } from '../ui';
 
 type KunciBerkas = 'kk' | 'akte' | 'ktp' | 'skl' | 'foto';
@@ -36,7 +36,7 @@ function PilihFile({ label, berkas, onPilih }: { label: string; berkas?: Berkas 
   );
 }
 
-export default function Daftar({ selesai }: { selesai: (no: string) => void }) {
+export default function Daftar({ selesai }: { selesai: (no: string, hp: string) => void }) {
   const [jenjang, setJenjang] = useState<Jenjang | ''>('');
   const [f, setF] = useState<Record<string, string>>({});
   const [berkas, setBerkas] = useState<Partial<Record<KunciBerkas, Berkas | null>>>({});
@@ -54,7 +54,7 @@ export default function Daftar({ selesai }: { selesai: (no: string) => void }) {
     setMemuat(true);
     try {
       const r = await panggil<{ noDaftar: string }>('daftar', { data: { ...f, jenjang, berkas, buktiDP } });
-      selesai(r.noDaftar);
+      selesai(r.noDaftar, f.hpWali);
     } catch (e: any) {
       setGalat(e.message);
     } finally {
@@ -105,8 +105,20 @@ export default function Daftar({ selesai }: { selesai: (no: string) => void }) {
       <Kartu>
         <Text style={{ fontWeight: '700', fontSize: 17, marginBottom: 4, color: WARNA.teks }}>Pembayaran DP (cicilan 1)</Text>
         <Teks lembut style={{ marginBottom: 12 }}>
-          Transfer DP minimal 50% ke rekening jenjang yang dipilih, lalu unggah buktinya. Jika belum sempat, bukti bisa dikirim ke bendahara jenjang lewat WA.
+          Transfer DP minimal 50% ke rekening jenjang yang dipilih, lalu unggah buktinya. Jika tidak mampu, boleh kurang dari 50%. Belum sempat transfer? Pendaftaran tetap bisa dikirim, dan bukti DP diunggah nanti lewat menu Cek status.
         </Teks>
+        {(() => {
+          const b = BIAYA.find((x) => x.jenjang === jenjang);
+          if (!jenjang) return <Teks lembut style={{ marginBottom: 12 }}>Pilih jenjang di atas untuk melihat biaya dan rekening tujuan.</Teks>;
+          if (!b) return <Teks lembut style={{ marginBottom: 12 }}>Rincian biaya dan rekening segera diumumkan panitia.</Teks>;
+          return (
+            <View style={{ backgroundColor: WARNA.latar, borderRadius: 12, padding: 14, marginBottom: 12, gap: 2 }}>
+              <Teks lembut style={{ fontSize: 13 }}>Total biaya masuk {b.jenjang}</Teks>
+              <Text style={{ fontWeight: '700', fontSize: 18, color: WARNA.teks }}>{b.total}</Text>
+              {b.rekening && <Teks>Transfer ke {b.rekening.bank} {b.rekening.nomor} a.n. {b.rekening.atasNama}</Teks>}
+            </View>
+          );
+        })()}
         <Isian label="Nominal yang ditransfer (Rp)" keyboardType="numeric" value={f.dpNominal || ''} onChangeText={isi('dpNominal')} />
         <PilihFile label="Bukti transfer DP" berkas={buktiDP} onPilih={setBuktiDP} />
       </Kartu>

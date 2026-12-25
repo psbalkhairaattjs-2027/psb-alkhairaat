@@ -23,3 +23,14 @@ export const WARNA = {
   peringatan: '#9A5B00',
   bahaya: '#B42318',
 };
+
+// Rincian biaya dan rekening per jenjang (diisi dari brosur).
+// Selama daftar ini kosong, web menampilkan "Rincian biaya segera diumumkan".
+export type RincianBiaya = {
+  jenjang: Jenjang;
+  total: string;
+  rincian: [string, string][];
+  rekening: { bank: string; nomor: string; atasNama: string } | null;
+};
+
+export const BIAYA: RincianBiaya[] = [];

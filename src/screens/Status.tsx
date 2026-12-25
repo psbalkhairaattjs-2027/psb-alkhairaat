@@ -1,86 +1,141 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Berkas, panggil, pilihBerkas } from '../api';
-import { WARNA } from '../config';
+import { BIAYA, WARNA } from '../config';
 import { Isian, Judul, Kartu, Lencana, Pesan, Teks, Tombol } from '../ui';
 
-type Hasil = {
-  santri: { noDaftar: string; nama: string; jenjang: string };
-  status: { berkas: string; dp: string; cicilan2: string; lunas: string };
+type Status = { berkas: string; dp: string; cicilan2: string; lunas: string };
+type Hasil = { santri: { noDaftar: string; nama: string; jenjang: string }; status: Status };
+type Ringkas = { noDaftar: string; nama: string; jenjang: string };
+type Tahap = 'dp' | 'cicilan2' | 'lunas';
+
+const NAMA_TAHAP: Record<Tahap, string> = {
+  dp: 'DP (cicilan 1)',
+  cicilan2: 'Cicilan kedua (daftar ulang)',
+  lunas: 'Pelunasan (hari masuk)',
 };
 
-export default function Status({ noAwal = '' }: { noAwal?: string }) {
+function selesai(st: string) {
+  return st === 'Sudah dicek' || st === 'Lunas';
+}
+
+export default function StatusLayar({ noAwal = '', hpAwal = '' }: { noAwal?: string; hpAwal?: string }) {
   const [no, setNo] = useState(noAwal);
-  const [hp, setHp] = useState('');
+  const [hp, setHp] = useState(hpAwal);
   const [hasil, setHasil] = useState<Hasil | null>(null);
+  const [pilihan, setPilihan] = useState<Ringkas[]>([]);
   const [galat, setGalat] = useState('');
   const [sukses, setSukses] = useState('');
   const [memuat, setMemuat] = useState(false);
+  const [mengirim, setMengirim] = useState(false);
+  const [tahap, setTahap] = useState<Tahap>('dp');
   const [bukti, setBukti] = useState<Berkas | null>(null);
   const [nominal, setNominal] = useState('');
 
-  async function cek() {
-    setGalat(''); setSukses('');
-    if (!no.trim() || !hp.trim()) return setGalat('Isi nomor pendaftaran dan nomor HP wali.');
+  async function cek(nomor = no) {
+    setGalat(''); setSukses(''); setPilihan([]);
+    if (!hp.trim()) return setGalat('Isi nomor HP wali.');
     setMemuat(true);
-    try { setHasil(await panggil<Hasil>('status', { noDaftar: no.trim(), hp })); }
-    catch (e: any) { setHasil(null); setGalat(e.message); }
+    try {
+      const r = await panggil<any>('status', { noDaftar: nomor.trim(), hp });
+      if (r.daftar) {
+        setHasil(null);
+        if (r.daftar.length === 1) { setNo(r.daftar[0].noDaftar); return cek(r.daftar[0].noDaftar); }
+        setPilihan(r.daftar);
+      } else {
+        setHasil(r);
+        const st: Status = r.status;
+        setTahap(!selesai(st.dp) ? 'dp' : !selesai(st.cicilan2) ? 'cicilan2' : 'lunas');
+      }
+    } catch (e: any) { setHasil(null); setGalat(e.message); }
     finally { setMemuat(false); }
   }
 
-  async function kirimCicilan2() {
+  async function kirimBukti() {
     setGalat(''); setSukses('');
     if (!bukti) return setGalat('Pilih foto bukti transfer terlebih dahulu.');
-    setMemuat(true);
+    setMengirim(true);
     try {
-      await panggil('unggahCicilan2', { noDaftar: no.trim(), hp, bukti, nominal });
-      setSukses('Bukti cicilan kedua terkirim. Bendahara akan mengeceknya.');
-      setBukti(null);
+      await panggil('unggahBukti', { noDaftar: no.trim(), hp, tahap, bukti, nominal });
+      setSukses(`Bukti ${NAMA_TAHAP[tahap].toLowerCase()} terkirim. Bendahara akan mengeceknya.`);
+      setBukti(null); setNominal('');
       await cek();
     } catch (e: any) { setGalat(e.message); }
-    finally { setMemuat(false); }
+    finally { setMengirim(false); }
   }
 
   const baris: [string, string][] = hasil
     ? [
         ['Formulir dan berkas', hasil.status.berkas],
-        ['DP (cicilan 1)', hasil.status.dp],
-        ['Daftar ulang (cicilan 2)', hasil.status.cicilan2],
-        ['Pelunasan hari masuk', hasil.status.lunas],
+        [NAMA_TAHAP.dp, hasil.status.dp],
+        [NAMA_TAHAP.cicilan2, hasil.status.cicilan2],
+        [NAMA_TAHAP.lunas, hasil.status.lunas],
       ]
     : [];
+  const belum = hasil ? (['dp', 'cicilan2', 'lunas'] as Tahap[]).filter((t) => !selesai(hasil.status[t])) : [];
+  const rek = hasil ? BIAYA.find((b) => b.jenjang === hasil.santri.jenjang)?.rekening : null;
 
   return (
     <View style={{ gap: 18 }}>
       <View>
-        <Judul>Cek status pendaftaran</Judul>
-        <Teks lembut>Masukkan nomor pendaftaran dan nomor HP wali yang dipakai saat mendaftar.</Teks>
+        <Judul>Cek status dan kirim bukti bayar</Judul>
+        <Teks lembut>Nomor pendaftaran muncul di layar setelah selesai mendaftar. Lupa nomornya? Kosongkan saja, cukup isi nomor HP wali.</Teks>
       </View>
       <Kartu>
-        <Isian label="Nomor pendaftaran" placeholder="Contoh: SMPA-027" value={no} onChangeText={setNo} />
-        <Isian label="Nomor HP wali" keyboardType="phone-pad" placeholder="08xx" value={hp} onChangeText={setHp} />
-        <Tombol label="Lihat status" onPress={cek} memuat={memuat && !hasil} />
+        <Isian label="Nomor pendaftaran (boleh dikosongkan)" placeholder="Contoh: SMPA-027" value={no} onChangeText={setNo} />
+        <Isian label="Nomor HP wali" wajib keyboardType="phone-pad" placeholder="08xx" value={hp} onChangeText={setHp} />
+        <Tombol label="Lihat status" onPress={() => cek()} memuat={memuat} />
       </Kartu>
       <Pesan teks={galat} />
       <Pesan teks={sukses} jenis="sukses" />
 
+      {pilihan.length > 0 && (
+        <Kartu style={{ gap: 8 }}>
+          <Teks>Ada beberapa santri dengan nomor HP ini. Pilih salah satu:</Teks>
+          {pilihan.map((p) => (
+            <Pressable key={p.noDaftar} accessibilityRole="button" onPress={() => { setNo(p.noDaftar); cek(p.noDaftar); }}
+              style={{ padding: 14, borderRadius: 10, borderWidth: 1, borderColor: WARNA.garis }}>
+              <Text style={{ fontWeight: '700', color: WARNA.teks }}>{p.nama}</Text>
+              <Teks lembut style={{ fontSize: 13 }}>{p.noDaftar} · {p.jenjang}</Teks>
+            </Pressable>
+          ))}
+        </Kartu>
+      )}
+
       {hasil && (
         <Kartu>
           <Text style={{ fontWeight: '700', fontSize: 17, color: WARNA.teks }}>{hasil.santri.nama}</Text>
-          <Teks lembut style={{ marginBottom: 12 }}>{hasil.santri.jenjang} · {hasil.santri.noDaftar}</Teks>
+          <Teks lembut style={{ marginBottom: 12 }}>{hasil.santri.jenjang} · Nomor pendaftaran {hasil.santri.noDaftar}</Teks>
           {baris.map(([l, st]) => (
-            <View key={l} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10, borderTopWidth: 1, borderTopColor: WARNA.garis }}>
-              <Teks>{l}</Teks>
+            <View key={l} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingVertical: 10, borderTopWidth: 1, borderTopColor: WARNA.garis }}>
+              <Teks style={{ flex: 1 }}>{l}</Teks>
               <Lencana status={st} />
             </View>
           ))}
         </Kartu>
       )}
 
-      {hasil && hasil.status.cicilan2 !== 'Sudah dicek' && (
+      {hasil && belum.length > 0 && (
         <Kartu>
-          <Text style={{ fontWeight: '700', fontSize: 17, color: WARNA.teks, marginBottom: 4 }}>Daftar ulang: unggah bukti cicilan kedua</Text>
-          <Teks lembut style={{ marginBottom: 12 }}>Dilakukan dua minggu sebelum hari masuk.</Teks>
+          <Text style={{ fontWeight: '700', fontSize: 17, color: WARNA.teks, marginBottom: 10 }}>Kirim bukti transfer</Text>
+          <Text style={{ fontSize: 13, fontWeight: '600', color: WARNA.teks, marginBottom: 6 }}>Pembayaran untuk</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
+            {belum.map((t) => (
+              <Pressable key={t} accessibilityRole="radio" accessibilityState={{ selected: t === tahap }} onPress={() => setTahap(t)}
+                style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: t === tahap ? WARNA.hijau : '#C9D6CE', backgroundColor: t === tahap ? WARNA.hijau : WARNA.putih }}>
+                <Text style={{ color: t === tahap ? WARNA.putih : WARNA.teks, fontWeight: '600' }}>{NAMA_TAHAP[t]}</Text>
+              </Pressable>
+            ))}
+          </View>
+          {rek ? (
+            <View style={{ backgroundColor: WARNA.latar, borderRadius: 12, padding: 14, marginBottom: 14 }}>
+              <Teks lembut style={{ fontSize: 13 }}>Transfer ke rekening {hasil.santri.jenjang}</Teks>
+              <Text style={{ fontWeight: '700', fontSize: 17, color: WARNA.teks }}>{rek.bank} {rek.nomor}</Text>
+              <Teks>a.n. {rek.atasNama}</Teks>
+            </View>
+          ) : (
+            <Teks lembut style={{ marginBottom: 14 }}>Transfer ke rekening jenjang {hasil.santri.jenjang}. Tanyakan nomor rekening ke panitia jika belum tahu.</Teks>
+          )}
           <Isian label="Nominal yang ditransfer (Rp)" keyboardType="numeric" value={nominal} onChangeText={setNominal} />
           <View style={{ marginBottom: 12 }}>
             <Tombol
@@ -89,7 +144,7 @@ export default function Status({ noAwal = '' }: { noAwal?: string }) {
               onPress={async () => { try { const b = await pilihBerkas(); if (b) setBukti(b); } catch (e: any) { setGalat(e.message); } }}
             />
           </View>
-          <Tombol label="Kirim bukti" onPress={kirimCicilan2} memuat={memuat && !!hasil} />
+          <Tombol label="Kirim bukti" onPress={kirimBukti} memuat={mengirim} />
         </Kartu>
       )}
     </View>
