@@ -13,7 +13,7 @@ import BiayaJenjang from './BiayaJenjang';
 const FOTO = {
   sampul: require('../../assets/brosur/santri-depan-sekolah.jpg'),
   logo: require('../../assets/brosur/logo.png'),
-  santriPrestasi: require('../../assets/brosur/santri-prestasi.jpg'),
+  santriPrestasi: require('../../assets/brosur/santri-prestasi.png'),
   ustadz1: require('../../assets/brosur/ustadz-1.png'),
   ustadz2: require('../../assets/brosur/ustadz-2.png'),
 };
@@ -58,9 +58,9 @@ function Kepala({ kecil, judul, lead }: { kecil: string; judul: string; lead?: s
   );
 }
 
-function Bagian({ children, latar }: { children: React.ReactNode; latar?: string }) {
+function Bagian({ children, latar, tanpaBawah }: { children: React.ReactNode; latar?: string; tanpaBawah?: boolean }) {
   return (
-    <View style={{ marginBottom: 40, ...(latar ? { backgroundColor: latar, borderRadius: 24, padding: 22 } : null) }}>
+    <View style={{ marginBottom: 40, ...(latar ? { backgroundColor: latar, borderRadius: 24, padding: 22, overflow: 'hidden' } : null), ...(tanpaBawah ? { paddingBottom: 0 } : null) }}>
       {children}
     </View>
   );
@@ -89,19 +89,26 @@ function Foto({ src, ket, rasio = 4 / 3 }: { src: ImageSourcePropType; ket?: str
   );
 }
 
-// Foto dua ustadz panitia dari brosur, berdiri di tepi bawah kotak kontak.
-function PanitiaFoto({ lebar }: { lebar: boolean }) {
-  const t = lebar ? 360 : 230;
+// Potongan foto orang dari brosur (latar transparan), berdiri di tepi bawah kotak.
+const RASIO_USTADZ1 = 232 / 434;
+const RASIO_USTADZ2 = 191 / 420;
+const RASIO_SANTRI = 586 / 476;
+
+function Sosok({ src, rasio, label, style }: { src: ImageSourcePropType; rasio: number; label: string; style?: object }) {
   return (
-    <View style={{ width: lebar ? 360 : '100%', minHeight: t + 24, alignSelf: 'stretch', alignItems: 'center' }}>
-      {/* Lengkung latar (seperti di brosur), tidak keluar dari kotak */}
-      <View style={{ position: 'absolute', bottom: 0, width: t * 1.2, height: t * 0.8, borderTopLeftRadius: t * 0.6, borderTopRightRadius: t * 0.6, backgroundColor: 'rgba(143,209,174,0.14)' }} />
-      <View style={{ position: 'absolute', bottom: 0, width: t * 0.9, height: t * 0.62, borderTopLeftRadius: t * 0.45, borderTopRightRadius: t * 0.45, backgroundColor: 'rgba(143,209,174,0.14)' }} />
-      <View style={{ position: 'absolute', bottom: 0, flexDirection: 'row', alignItems: 'flex-end' }}>
-        <Image source={FOTO.ustadz1} accessibilityLabel="Panitia PSB" style={{ height: t, width: (t * 232) / 434, marginRight: -t * 0.06 }} resizeMode="contain" />
-        <Image source={FOTO.ustadz2} accessibilityLabel="Panitia PSB" style={{ height: t * 0.97, width: (t * 0.97 * 191) / 420 }} resizeMode="contain" />
-      </View>
+    <View style={[{ width: '100%', aspectRatio: rasio }, style]}>
+      <Image source={src} accessibilityLabel={label} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} resizeMode="contain" />
     </View>
+  );
+}
+
+// Lengkung hijau samar di belakang foto, seperti di brosur. Tidak keluar dari kotak.
+function Kubah() {
+  return (
+    <>
+      <View style={{ position: 'absolute', bottom: 0, alignSelf: 'center', width: '96%', height: '62%', borderTopLeftRadius: 999, borderTopRightRadius: 999, backgroundColor: 'rgba(143,209,174,0.13)' }} />
+      <View style={{ position: 'absolute', bottom: 0, alignSelf: 'center', width: '70%', height: '44%', borderTopLeftRadius: 999, borderTopRightRadius: 999, backgroundColor: 'rgba(143,209,174,0.13)' }} />
+    </>
   );
 }
 
@@ -239,9 +246,9 @@ export default function Info({ buka }: { buka: (l: Layar) => void }) {
       </Bagian>
 
       {/* Prestasi */}
-      <Bagian latar={WARNA.hijau}>
-        <View style={{ flexDirection: lebarLayar ? 'row' : 'column', gap: 20, alignItems: lebarLayar ? 'center' : 'stretch' }}>
-          <View style={{ flex: 1 }}>
+      <Bagian latar={WARNA.hijau} tanpaBawah>
+        <View style={{ flexDirection: lebarLayar ? 'row' : 'column', gap: lebarLayar ? 24 : 8 }}>
+          <View style={{ flex: 1, paddingBottom: 22 }}>
             <Text style={{ color: WARNA.mint, fontWeight: '700', fontSize: 12, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 4 }}>Prestasi</Text>
             <Text accessibilityRole="header" style={{ fontSize: 26, fontWeight: '800', color: WARNA.putih, lineHeight: 32, marginBottom: 14 }}>Santri berprestasi</Text>
             {PRESTASI.map((p) => (
@@ -251,8 +258,9 @@ export default function Info({ buka }: { buka: (l: Layar) => void }) {
               </View>
             ))}
           </View>
-          <View style={{ width: lebarLayar ? 400 : '100%' }}>
-            <Foto src={FOTO.santriPrestasi} rasio={1100 / 799} />
+          <View style={{ width: lebarLayar ? 430 : '100%', justifyContent: 'flex-end', paddingTop: lebarLayar ? 40 : 0 }}>
+            <Kubah />
+            <Sosok src={FOTO.santriPrestasi} rasio={RASIO_SANTRI} label="Santri berprestasi memegang piagam penghargaan" />
           </View>
         </View>
       </Bagian>
@@ -327,21 +335,25 @@ export default function Info({ buka }: { buka: (l: Layar) => void }) {
           )}
       </Bagian>
 
-      {/* Ajakan daftar dan kontak */}
+      {/* Ajakan daftar dan kontak: isi di tengah, dua ustadz di kiri dan kanan (di HP: di bawah) */}
       <View style={{ backgroundColor: WARNA.hijauTua, borderRadius: 24, overflow: 'hidden', flexDirection: lebarBesar ? 'row' : 'column' }}>
-        <View style={{ flex: 1, padding: lebarLayar ? 36 : 24, gap: 14 }}>
-          <Image source={FOTO.logo} accessibilityLabel="Logo Alkhairaat" style={{ width: 52, height: 50 }} resizeMode="contain" />
-          <Text style={{ color: WARNA.putih, fontWeight: '800', fontSize: 26, lineHeight: 33 }}>Sudah mantap? Daftarkan ananda sekarang.</Text>
-          <Text style={{ color: '#CFE7DA', lineHeight: 23 }}>Pendaftaran online dari HP. Siapkan foto KK, akte kelahiran, dan pas foto.</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-            <Tombol label="Daftar sekarang" jenis="emas" onPress={() => buka('daftar')} />
+        {lebarBesar && (
+          <View style={{ width: 210, justifyContent: 'flex-end', paddingTop: 40 }}>
+            <Kubah />
+            <Sosok src={FOTO.ustadz1} rasio={RASIO_USTADZ1} label="Panitia PSB" />
           </View>
-          <Text style={{ color: '#CFE7DA', marginTop: 4 }}>Ada pertanyaan? Hubungi admin pendaftaran sesuai jenjang:</Text>
-          <TombolWA />
-          <View style={{ borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.15)', paddingTop: 14, gap: 4 }}>
-            <Text style={{ color: WARNA.putih, fontWeight: '700' }}>{ALAMAT}</Text>
-            <Text style={{ color: '#CFE7DA', marginTop: 6 }}>Ikuti kegiatan santri di media sosial kami:</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 4, marginBottom: 4 }}>
+        )}
+        <View style={{ flex: 1, paddingHorizontal: lebarLayar ? 28 : 20, paddingVertical: lebarLayar ? 36 : 28, gap: 14, alignItems: 'center' }}>
+          <Image source={FOTO.logo} accessibilityLabel="Logo Alkhairaat" style={{ width: 56, height: 54 }} resizeMode="contain" />
+          <Text style={{ color: WARNA.putih, fontWeight: '800', fontSize: 26, lineHeight: 33, textAlign: 'center' }}>Sudah mantap? Daftarkan ananda sekarang.</Text>
+          <Text style={{ color: '#CFE7DA', lineHeight: 23, textAlign: 'center' }}>Pendaftaran online dari HP. Siapkan foto KK, akte kelahiran, dan pas foto.</Text>
+          <Tombol label="Daftar sekarang" jenis="emas" onPress={() => buka('daftar')} />
+          <View style={{ height: 1, alignSelf: 'stretch', backgroundColor: 'rgba(255,255,255,0.15)', marginVertical: 4 }} />
+          <Text style={{ color: '#CFE7DA', textAlign: 'center' }}>Ada pertanyaan? Hubungi admin pendaftaran sesuai jenjang:</Text>
+          <TombolWA tengah />
+          <View style={{ height: 1, alignSelf: 'stretch', backgroundColor: 'rgba(255,255,255,0.15)', marginVertical: 4 }} />
+          <Text style={{ color: '#CFE7DA', textAlign: 'center' }}>Ikuti kegiatan santri di media sosial kami:</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
               {MEDSOS.map((m) => (
                 <Pressable
                   key={m.nama}
@@ -361,10 +373,23 @@ export default function Info({ buka }: { buka: (l: Layar) => void }) {
                   </View>
                 </Pressable>
               ))}
+          </View>
+          <Text style={{ color: WARNA.putih, fontWeight: '700', textAlign: 'center', marginTop: 4 }}>{ALAMAT}</Text>
+        </View>
+        {lebarBesar ? (
+          <View style={{ width: 179, justifyContent: 'flex-end', paddingTop: 40 }}>
+            <Kubah />
+            <Sosok src={FOTO.ustadz2} rasio={RASIO_USTADZ2} label="Panitia PSB" />
+          </View>
+        ) : (
+          <View style={{ alignItems: 'center', paddingTop: 8 }}>
+            <Kubah />
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', width: '78%', maxWidth: 320 }}>
+              <View style={{ flex: RASIO_USTADZ1 }}><Sosok src={FOTO.ustadz1} rasio={RASIO_USTADZ1} label="Panitia PSB" /></View>
+              <View style={{ flex: RASIO_USTADZ2 }}><Sosok src={FOTO.ustadz2} rasio={RASIO_USTADZ2} label="Panitia PSB" /></View>
             </View>
           </View>
-        </View>
-        <PanitiaFoto lebar={lebarBesar} />
+        )}
       </View>
     </View>
   );

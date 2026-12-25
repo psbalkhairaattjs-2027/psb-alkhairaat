@@ -10,9 +10,9 @@ export function tautanWA(nomor: string, jenjang: string) {
   return `https://wa.me/${no}?text=${encodeURIComponent(pesan)}`;
 }
 
-export default function TombolWA() {
+export default function TombolWA({ tengah }: { tengah?: boolean }) {
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: tengah ? 'center' : 'flex-start' }}>
       {WA_ADMIN.map((a) => (
         <Pressable
           key={a.jenjang}
