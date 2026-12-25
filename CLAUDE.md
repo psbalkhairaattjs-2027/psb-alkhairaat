@@ -1,0 +1,65 @@
+# Catatan proyek: Web PSB Pondok Pesantren Alkhairaat Tanjung Selor
+
+File ini dibaca otomatis oleh Claude Code. Isinya ringkasan keputusan dan status proyek, dipindahkan dari percakapan di Claude (chat) supaya pekerjaan berlanjut di satu tempat.
+
+Repository ini **Public** (syarat GitHub Pages gratis). Jangan menulis PIN, kata sandi, token, nama panitia, atau data santri di file mana pun di repository ini.
+
+## Cara kerja dengan pemilik proyek
+
+- Pemilik: Ustadz Ahmad Jufri (Sekretaris panitia PSB). Panggil "Ustadz".
+- Selalu jawab dalam Bahasa Indonesia, singkat dan jelas, tanpa istilah Inggris.
+- Kerjakan satu langkah sampai selesai sebelum pindah ke langkah berikutnya.
+- Kalau Ustadz sudah memutuskan, langsung kerjakan tanpa bertanya ulang. Kalau Ustadz bertanya atau bilang "diskusi dulu", bahas dulu sebelum mengubah apa pun.
+- Ustadz tidak punya laptop untuk coding; jangan meminta Ustadz menjalankan perintah terminal.
+
+## Alamat penting
+
+- Web (GitHub Pages): https://psbalkhairaattjs-2027.github.io/psb-alkhairaat/
+- Repository: https://github.com/psbalkhairaattjs-2027/psb-alkhairaat
+- Backend: Google Apps Script "Backend PSB Alkhairaat" di akun Google PSB, dipasang sebagai aplikasi web (akses: Siapa saja). URL-nya ada di `src/config.ts` (`API_URL`).
+- Data: Google Sheet "Data PSB 2027-2028" (tab "Pendaftar") dan folder Drive "Berkas PSB 2027-2028", satu folder per santri. ID Sheet ada di `apps-script/Code.gs`.
+- Proyek Expo: tim `psb-alkhairaat-tjs`, proyek `psb-alkhairaat` (belum dipakai untuk hosting; hosting lewat GitHub Pages).
+
+## Susunan teknis
+
+- Expo (React Native Web), navigasi sederhana berbasis state di `App.tsx` (bukan Expo Router).
+- Layar: `src/screens/Beranda.tsx`, `Daftar.tsx`, `Status.tsx`, `Bendahara.tsx`. Komponen di `src/ui.tsx`, panggilan server di `src/api.ts`, pengaturan di `src/config.ts`.
+- Backend: `apps-script/Code.gs`. Aksi: `daftar`, `status` (dengan nomor pendaftaran, atau hanya nomor HP untuk mencari), `unggahBukti` (tahap `dp`, `cicilan2`, `lunas`), `masuk`, `daftarBendahara`, `tandai`.
+- PIN bendahara disimpan di Properti Skrip Apps Script (bukan di kode). Empat PIN: koordinator, SMP putra, SMP putri, MA.
+- Terbit otomatis: setiap push ke `main` menjalankan `.github/workflows/pages.yml` (expo export → GitHub Pages). `app.json` memakai `experiments.baseUrl` = `/psb-alkhairaat`.
+- Mengubah backend: tempel isi `apps-script/Code.gs` ke editor Apps Script akun PSB, simpan, jalankan `setup` bila kolom berubah, lalu Terapkan → Kelola deployment → edit → Versi baru (URL tetap sama). Perbarui backend dulu sebelum push frontend yang bergantung padanya.
+
+## Keputusan alur PSB
+
+- Jenjang di web: SMP putra, SMP putri, MA. SD tidak mendaftar lewat web ini (diurus sekolah SD), kecuali pembayaran satu pintu.
+- Semua pendaftar diterima; tes dipakai untuk pemetaan kelas dan pembinaan.
+- Pendaftaran online: data santri dan wali, prestasi, hobi, minat dan bakat; unggah KK, akte, KTP orang tua, SKL, foto (KK, akte, foto wajib). Berkas dicek petugas di Drive; tidak ada cek berkas asli.
+- Nomor pendaftaran otomatis: SMPA-001 (SMP putra), SMPI-001 (SMP putri), MA-001. Muncul di layar setelah daftar, ada tombol salin. Lupa nomor: cari dengan nomor HP wali.
+- Daftar ulang online 2 minggu sebelum masuk (perkiraan 17 Juni 2027): konfirmasi masuk, bukti cicilan kedua, berkas yang kurang. Wali tidak perlu datang.
+- Sehari sebelum masuk (perkiraan 28 Juni 2027): surat pernyataan bermaterai, tes (tulis, baca Qur'an, praktik shalat), ambil seragam; bordir oleh wali sendiri.
+- Hari masuk (perkiraan 29–30 Juni 2027): pelunasan, terima kasur, ranjang, lemari, masuk asrama.
+- Pendaftaran dibuka 1 Desember 2026. Tanggal lain masih perkiraan, menunggu kalender 2027/2028.
+- Pembayaran dicicil 3 kali: (1) setelah mengisi Google Form/web pendaftaran: DP minimal 50%, boleh kurang jika tidak mampu; (2) daftar ulang: cicilan kedua; (3) hari masuk: lunas.
+- Wajib transfer ke rekening masing-masing jenjang; panitia tidak menerima tunai. Yang ingin tunai dibantu mengisi slip setoran Bank BPD, lalu kirim bukti.
+- Bukti bayar semua tahap dikirim lewat menu Cek status. Bendahara jenjang mengecek, menandai cocok/lunas, dan bisa mengingatkan wali lewat tombol WhatsApp.
+- Bendahara per jenjang melapor ke Koordinator Bendahara (Ketua panitia).
+- Usulan akses panitia (belum dibuat): Ketua/PJ lihat semua; Sekretaris semua data dan unduh; bendahara jenjang hanya jenjangnya; Pendaftaran cek berkas; Tes isi nilai (hanya nama dan jenjang); Perlengkapan dan Seragam lihat daftar santri fix; Humas lihat jumlah per daerah.
+
+## Status
+
+Selesai:
+- Beranda, formulir daftar, cek status + unggah bukti 3 tahap, halaman bendahara (PIN, filter, cocok/lunas, WA).
+- Backend aktif dan teruji; web terbit di GitHub Pages.
+- "TA" ditulis lengkap "Tahun Ajaran"; teks pembuka hero dihapus.
+
+Menunggu dari Ustadz:
+- Brosur PSB (foto/file) untuk halaman **Info PSB**: profil, program, fasilitas, rincian biaya per jenjang, yang didapat santri, syarat, tanya-jawab.
+- Nomor rekening tiap jenjang (bank, nomor, atas nama) → isi `BIAYA` di `src/config.ts`.
+- Nomor WhatsApp panitia → `WA_PANITIA` di `src/config.ts`.
+
+Berikutnya (sudah disetujui arahnya):
+- Tambah tombol pertama **Info PSB** di hero (sebelum "Daftar sekarang" dan "Cek status") yang membuka halaman isi brosur, dengan tombol Daftar sekarang di bawahnya.
+- Uji coba daftar dengan data contoh, lalu hapus data uji sebelum link dibagikan.
+- Halaman panitia lain sesuai usulan akses.
+
+Dokumen struktur panitia (nama-nama dan uraian tugas) tidak disimpan di sini karena repository Public.
