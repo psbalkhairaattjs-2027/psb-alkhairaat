@@ -1,8 +1,9 @@
 import React from 'react';
-import { Image, ImageBackground, ImageSourcePropType, Linking, Text, useWindowDimensions, View } from 'react-native';
+import { FontAwesome6 } from '@expo/vector-icons';
+import { Image, ImageBackground, ImageSourcePropType, Linking, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { TAHUN_AJARAN, TANYA_JAWAB, WA_PANITIA, WARNA, YANG_DIDAPAT } from '../config';
 import {
-  ALAMAT, EKSTRAKURIKULER, FASILITAS, JENJANG_INFO, KEUNGGULAN, MISI, PRESTASI, PROFIL, PROGRAM_UNGGULAN, SYARAT, VISI,
+  ALAMAT, EKSTRAKURIKULER, FASILITAS, JENJANG_INFO, KEUNGGULAN, MEDSOS, MISI, PRESTASI, PROFIL, PROGRAM_UNGGULAN, SYARAT, VISI,
 } from '../info';
 import { Kartu, Teks, Tombol } from '../ui';
 import type { Layar } from '../../App';
@@ -321,7 +322,28 @@ export default function Info({ buka }: { buka: (l: Layar) => void }) {
         </View>
         <View style={{ borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.15)', paddingTop: 14, gap: 4 }}>
           <Text style={{ color: WARNA.putih, fontWeight: '700' }}>{ALAMAT}</Text>
-          <Text style={{ color: '#CFE7DA' }}>Instagram, Facebook, dan TikTok: Alkhairaat Tanjung Selor</Text>
+          <Text style={{ color: '#CFE7DA', marginTop: 6 }}>Ikuti kegiatan santri di media sosial kami:</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 4, marginBottom: 4 }}>
+            {MEDSOS.map((m) => (
+              <Pressable
+                key={m.nama}
+                accessibilityRole="link"
+                accessibilityLabel={`Buka ${m.nama} ${m.akun}`}
+                onPress={() => Linking.openURL(m.url)}
+                style={({ pressed }) => ({
+                  flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 14,
+                  borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)',
+                  backgroundColor: pressed ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.06)',
+                })}
+              >
+                <FontAwesome6 name={m.ikon} size={22} color={WARNA.putih} />
+                <View>
+                  <Text style={{ color: WARNA.putih, fontWeight: '700', fontSize: 14 }}>{m.nama}</Text>
+                  <Text style={{ color: '#CFE7DA', fontSize: 12 }}>{m.akun}</Text>
+                </View>
+              </Pressable>
+            ))}
+          </View>
           {!adaWA && <Text style={{ color: '#CFE7DA' }}>Nomor WhatsApp panitia segera diumumkan.</Text>}
         </View>
       </View>

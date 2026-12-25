@@ -87,4 +87,11 @@ export const SYARAT: [string, boolean][] = [
   ['Surat keterangan lulus (SKL)', true],
 ];
 
+// Media sosial resmi pondok. ikon = nama ikon FontAwesome6 (merek).
+export const MEDSOS: { nama: string; ikon: 'instagram' | 'facebook' | 'tiktok'; akun: string; url: string }[] = [
+  { nama: 'Instagram', ikon: 'instagram', akun: '@pp.alkhairaat.tjs', url: 'https://www.instagram.com/pp.alkhairaat.tjs/' },
+  { nama: 'Facebook', ikon: 'facebook', akun: 'Alkhairaat Tanjung Selor', url: 'https://www.facebook.com/alkhairaat.tanjungselor.7/' },
+  { nama: 'TikTok', ikon: 'tiktok', akun: '@pp.alkhairaat.tjs', url: 'https://www.tiktok.com/@pp.alkhairaat.tjs' },
+];
+
 export const ALAMAT = 'Jl. Jelarai RT 01, Tanjung Selor, Bulungan, Kalimantan Utara';
