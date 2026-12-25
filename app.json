@@ -30,6 +30,9 @@
       "eas": {
         "projectId": "1ebb2ed3-df6e-4c50-bd8b-2ef0c96c3532"
       }
+    },
+    "experiments": {
+      "baseUrl": "/psb-alkhairaat"
     }
   }
 }

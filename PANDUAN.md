@@ -25,9 +25,9 @@ Dikerjakan dari akun Google PSB.
 
 ## Bagian 2: Menerbitkan web
 
-1. Di expo.dev (akun PSB), buka **Account settings → Access tokens**, buat token baru, lalu salin.
-2. Di GitHub, buka repository ini → **Settings → Secrets and variables → Actions → New repository secret**. Nama: `EXPO_TOKEN`, isi: token tadi.
-3. Setiap ada perubahan di cabang `main`, web otomatis diterbitkan. Alamat web muncul di expo.dev pada proyek **psb-alkhairaat**, bagian Hosting.
+Web diterbitkan otomatis lewat GitHub Pages setiap ada perubahan di cabang `main` (lihat `.github/workflows/pages.yml`). Alamatnya: https://psbalkhairaattjs-2027.github.io/psb-alkhairaat/
+
+Syarat: repository Public, dan di **Settings → Pages** bagian Source dipilih **GitHub Actions**.
 
 ## Yang masih perlu diisi di `src/config.ts`
 
