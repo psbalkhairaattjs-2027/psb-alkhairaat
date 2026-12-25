@@ -29,7 +29,7 @@ export default function App() {
         <View style={{ maxWidth: 960, width: '100%', alignSelf: 'center', paddingHorizontal: 20, paddingVertical: 12, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <Pressable accessibilityRole="link" onPress={() => setLayar('beranda')}>
             <Text style={{ fontWeight: '700', fontSize: 16, color: WARNA.teks }}>PSB Alkhairaat Tanjung Selor</Text>
-            <Text style={{ fontSize: 12, color: WARNA.teksLembut }}>Penerimaan Santri Baru TA 2027–2028</Text>
+            <Text style={{ fontSize: 12, color: WARNA.teksLembut }}>Penerimaan Santri Baru Tahun Ajaran 2027–2028</Text>
           </Pressable>
           <View style={{ flexDirection: 'row', gap: 4 }}>
             {MENU.map(([k, l]) => (

@@ -23,7 +23,7 @@ export default function Beranda({ buka }: { buka: (l: Layar) => void }) {
     <View>
       <View style={{ backgroundColor: WARNA.hijau, borderRadius: 20, padding: 28, marginBottom: 24 }}>
         <Text accessibilityRole="header" style={{ color: WARNA.putih, fontSize: 32, fontWeight: '700', lineHeight: 40, marginBottom: 22 }}>
-          Penerimaan Santri Baru TA {TAHUN_AJARAN}
+          Penerimaan Santri Baru Tahun Ajaran {TAHUN_AJARAN}
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
           <Tombol label="Daftar sekarang" jenis="emas" onPress={() => buka('daftar')} />
