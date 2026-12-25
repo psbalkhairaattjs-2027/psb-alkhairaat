@@ -3,7 +3,12 @@ export const API_URL = 'https://script.google.com/macros/s/AKfycbzrf0UxnJijnHrk6
 
 export const NAMA_PONDOK = 'Pondok Pesantren Alkhairaat Tanjung Selor';
 export const TAHUN_AJARAN = '2027–2028';
-export const WA_PANITIA = '[NOMOR WA PANITIA]';
+// WhatsApp admin pendaftaran per jenjang (tanpa nama, karena repository Public).
+export const WA_ADMIN: { jenjang: string; nomor: string }[] = [
+  { jenjang: 'SMP putra', nomor: '085174278414' },
+  { jenjang: 'SMP putri', nomor: '08115944321' },
+  { jenjang: 'MA', nomor: '081350540396' },
+];
 
 export const JENJANG = ['SMP putra', 'SMP putri', 'MA'] as const;
 export type Jenjang = (typeof JENJANG)[number];

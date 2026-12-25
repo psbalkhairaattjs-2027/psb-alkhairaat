@@ -1,7 +1,8 @@
 import React from 'react';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { Image, ImageBackground, ImageSourcePropType, Linking, Pressable, Text, useWindowDimensions, View } from 'react-native';
-import { TAHUN_AJARAN, TANYA_JAWAB, WA_PANITIA, WARNA, YANG_DIDAPAT } from '../config';
+import { TAHUN_AJARAN, TANYA_JAWAB, WARNA, YANG_DIDAPAT } from '../config';
+import TombolWA from './TombolWA';
 import {
   ALAMAT, EKSTRAKURIKULER, FASILITAS, JENJANG_INFO, KEUNGGULAN, MEDSOS, MISI, PRESTASI, PROFIL, PROGRAM_UNGGULAN, SYARAT, VISI,
 } from '../info';
@@ -38,8 +39,6 @@ const FOTO_FASILITAS: [ImageSourcePropType, string][] = [
 ];
 
 // Nomor WA dianggap siap jika berisi angka (bukan teks pengganti).
-const nomorWA = WA_PANITIA.replace(/[^0-9]/g, '').replace(/^0/, '62');
-const adaWA = nomorWA.length >= 9;
 
 function useKolom(lebarMin: number) {
   const { width } = useWindowDimensions();
@@ -318,8 +317,9 @@ export default function Info({ buka }: { buka: (l: Layar) => void }) {
         <Text style={{ color: '#CFE7DA', lineHeight: 23 }}>Pendaftaran online dari HP. Siapkan foto KK, akte kelahiran, dan pas foto.</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
           <Tombol label="Daftar sekarang" jenis="emas" onPress={() => buka('daftar')} />
-          {adaWA && <Tombol label="Tanya lewat WhatsApp" jenis="garisTerang" onPress={() => Linking.openURL(`https://wa.me/${nomorWA}`)} />}
         </View>
+        <Text style={{ color: '#CFE7DA', marginTop: 4 }}>Ada pertanyaan? Hubungi admin pendaftaran sesuai jenjang:</Text>
+        <TombolWA />
         <View style={{ borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.15)', paddingTop: 14, gap: 4 }}>
           <Text style={{ color: WARNA.putih, fontWeight: '700' }}>{ALAMAT}</Text>
           <Text style={{ color: '#CFE7DA', marginTop: 6 }}>Ikuti kegiatan santri di media sosial kami:</Text>
@@ -344,7 +344,6 @@ export default function Info({ buka }: { buka: (l: Layar) => void }) {
               </Pressable>
             ))}
           </View>
-          {!adaWA && <Text style={{ color: '#CFE7DA' }}>Nomor WhatsApp panitia segera diumumkan.</Text>}
         </View>
       </View>
     </View>

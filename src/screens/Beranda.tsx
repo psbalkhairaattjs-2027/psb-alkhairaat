@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image, ImageBackground, Text, View } from 'react-native';
-import { TAHUN_AJARAN, WA_PANITIA, WARNA } from '../config';
+import { TAHUN_AJARAN, WARNA } from '../config';
+import TombolWA from './TombolWA';
 import { Judul, Kartu, Teks, Tombol } from '../ui';
 import type { Layar } from '../../App';
 import BiayaJenjang from './BiayaJenjang';
@@ -93,8 +94,9 @@ export default function Beranda({ buka }: { buka: (l: Layar) => void }) {
       <View style={{ backgroundColor: WARNA.hijauTua, borderRadius: 16, padding: 22, gap: 12 }}>
         <Text style={{ color: WARNA.putih, fontWeight: '700', fontSize: 16 }}>Butuh bantuan mengisi?</Text>
         <Text style={{ color: '#CFE7DA', lineHeight: 22 }}>
-          Hubungi panitia atau koordinator daerah terdekat. WhatsApp panitia: {WA_PANITIA}
+          Hubungi admin pendaftaran sesuai jenjang lewat WhatsApp:
         </Text>
+        <TombolWA />
         <View style={{ flexDirection: 'row' }}>
           <Tombol label="Masuk bendahara" jenis="garisTerang" kecil onPress={() => buka('bendahara')} />
         </View>

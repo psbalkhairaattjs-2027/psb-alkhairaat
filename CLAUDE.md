@@ -52,12 +52,12 @@ Selesai:
 - Backend aktif dan teruji; web terbit di GitHub Pages.
 - "TA" ditulis lengkap "Tahun Ajaran"; teks pembuka hero dihapus. Hero Beranda memakai foto santri dan logo.
 - Halaman **Tentang Kami** (layar `info`; tombol pertama di hero dan menu), memakai foto, logo, dan warna brosur: profil, visi misi, keunggulan, foto kegiatan, jenjang, program, ekstrakurikuler, foto fasilitas, prestasi, biaya, yang didapat, syarat, cara bayar, tanya-jawab, kontak, tombol Daftar sekarang. Bagian yang datanya belum ada menampilkan "segera diumumkan".
+- Tombol WhatsApp admin per jenjang (`WA_ADMIN` di `src/config.ts`, komponen `TombolWA.tsx`) di Beranda dan Tentang Kami; tombol Instagram, Facebook, TikTok (`MEDSOS` di `src/info.ts`).
 
 Menunggu dari Ustadz:
 - Rincian biaya per jenjang dan nomor rekening (bank, nomor, atas nama) → isi `BIAYA` di `src/config.ts`.
 - Daftar barang yang didapat santri → `YANG_DIDAPAT` di `src/config.ts`.
 - Jawaban resmi tanya-jawab (menjenguk, HP, jadwal pulang, dan lainnya) → `TANYA_JAWAB` di `src/config.ts`. Jangan mengarang jawaban.
-- Nomor WhatsApp panitia → `WA_PANITIA` di `src/config.ts`.
 
 Berikutnya (sudah disetujui arahnya):
 - Uji coba daftar dengan data contoh, lalu hapus data uji sebelum link dibagikan.
