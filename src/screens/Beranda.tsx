@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { NAMA_PONDOK, TAHUN_AJARAN, WA_PANITIA, WARNA } from '../config';
+import { TAHUN_AJARAN, WA_PANITIA, WARNA } from '../config';
 import { Judul, Kartu, Teks, Tombol } from '../ui';
 import type { Layar } from '../../App';
 
@@ -12,7 +12,7 @@ const ALUR = [
 ];
 
 const JADWAL = [
-  ['1 Januari 2027', 'Pendaftaran dibuka'],
+  ['1 Desember 2026', 'Pendaftaran dibuka'],
   ['17 Juni 2027', 'Daftar ulang online'],
   ['28 Juni 2027', 'Surat pernyataan, tes, seragam'],
   ['29–30 Juni 2027', 'Hari masuk santri'],
@@ -22,14 +22,8 @@ export default function Beranda({ buka }: { buka: (l: Layar) => void }) {
   return (
     <View>
       <View style={{ backgroundColor: WARNA.hijau, borderRadius: 20, padding: 28, marginBottom: 24 }}>
-        <Text style={{ color: '#F1D39A', fontWeight: '700', letterSpacing: 1, fontSize: 13, marginBottom: 10 }}>
-          PENDAFTARAN DIBUKA 1 JANUARI 2027
-        </Text>
-        <Text accessibilityRole="header" style={{ color: WARNA.putih, fontSize: 32, fontWeight: '700', lineHeight: 40, marginBottom: 12 }}>
+        <Text accessibilityRole="header" style={{ color: WARNA.putih, fontSize: 32, fontWeight: '700', lineHeight: 40, marginBottom: 22 }}>
           Penerimaan Santri Baru TA {TAHUN_AJARAN}
-        </Text>
-        <Text style={{ color: '#D7E6DC', fontSize: 16, lineHeight: 24, marginBottom: 22 }}>
-          {NAMA_PONDOK}. Daftar online dari rumah untuk jenjang SMP dan MA, lalu pantau status pendaftaran dan pembayaran dari HP.
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
           <Tombol label="Daftar sekarang" jenis="emas" onPress={() => buka('daftar')} />
