@@ -4,6 +4,7 @@
  * milik akun Google PSB. Dipasang sebagai Web App (Deploy > New deployment).
  */
 
+var SPREADSHEET_ID = '1pHnk7S1dhUlPDbR1VPeiFbymk-4qvtmlqBFwyGUyp2o'; // Data PSB 2027-2028
 var SHEET_NAME = 'Pendaftar';
 var FOLDER_NAME = 'Berkas PSB 2027-2028';
 
@@ -21,7 +22,7 @@ var KODE_JENJANG = { 'SMP putra': 'SMPA', 'SMP putri': 'SMPI', 'MA': 'MA' };
 
 /** Jalankan sekali dari editor Apps Script untuk menyiapkan Sheet, folder, dan PIN. */
 function setup() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
   sh.getRange(1, 1, 1, KOLOM.length).setValues([KOLOM]).setFontWeight('bold');
   sh.setFrozenRows(1);
@@ -173,7 +174,7 @@ function tandai_(req) {
 /* ---------- Pembantu ---------- */
 
 function sheet_() {
-  return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  return SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(SHEET_NAME);
 }
 
 function folderUtama_() {

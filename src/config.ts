@@ -1,5 +1,5 @@
 // Alamat Web App Google Apps Script (diisi setelah backend dipasang).
-export const API_URL = 'GANTI_DENGAN_URL_WEB_APP_APPS_SCRIPT';
+export const API_URL = 'https://script.google.com/macros/s/AKfycbzrf0UxnJijnHrk6Klde09_5LzRo5cgfYJU4kX5bPSl6Z-sx0aT-sShIR0kPyI9kuuq/exec';
 
 export const NAMA_PONDOK = 'Pondok Pesantren Alkhairaat Tanjung Selor';
 export const TAHUN_AJARAN = '2027–2028';
