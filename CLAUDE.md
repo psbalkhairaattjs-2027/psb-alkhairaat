@@ -23,7 +23,7 @@ Repository ini **Public** (syarat GitHub Pages gratis). Jangan menulis PIN, kata
 ## Susunan teknis
 
 - Expo (React Native Web), navigasi sederhana berbasis state di `App.tsx` (bukan Expo Router).
-- Layar: `src/screens/Beranda.tsx`, `Daftar.tsx`, `Status.tsx`, `Bendahara.tsx`. Komponen di `src/ui.tsx`, panggilan server di `src/api.ts`, pengaturan di `src/config.ts`.
+- Layar: `src/screens/Beranda.tsx`, `Info.tsx`, `Daftar.tsx`, `Status.tsx`, `Bendahara.tsx`. Rincian biaya tampil lewat `BiayaJenjang.tsx` (dipakai Beranda dan Info). Isi brosur ada di `src/info.ts`; foto dan logo dari brosur di `assets/brosur/`. Warna di `WARNA` (`src/config.ts`) mengikuti brosur: hijau tua kebiruan, mint, kuning logo. Komponen di `src/ui.tsx`, panggilan server di `src/api.ts`, pengaturan di `src/config.ts`.
 - Backend: `apps-script/Code.gs`. Aksi: `daftar`, `status` (dengan nomor pendaftaran, atau hanya nomor HP untuk mencari), `unggahBukti` (tahap `dp`, `cicilan2`, `lunas`), `masuk`, `daftarBendahara`, `tandai`.
 - PIN bendahara disimpan di Properti Skrip Apps Script (bukan di kode). Empat PIN: koordinator, SMP putra, SMP putri, MA.
 - Terbit otomatis: setiap push ke `main` menjalankan `.github/workflows/pages.yml` (expo export → GitHub Pages). `app.json` memakai `experiments.baseUrl` = `/psb-alkhairaat`.
@@ -50,15 +50,16 @@ Repository ini **Public** (syarat GitHub Pages gratis). Jangan menulis PIN, kata
 Selesai:
 - Beranda, formulir daftar, cek status + unggah bukti 3 tahap, halaman bendahara (PIN, filter, cocok/lunas, WA).
 - Backend aktif dan teruji; web terbit di GitHub Pages.
-- "TA" ditulis lengkap "Tahun Ajaran"; teks pembuka hero dihapus.
+- "TA" ditulis lengkap "Tahun Ajaran"; teks pembuka hero dihapus. Hero Beranda memakai foto santri dan logo.
+- Halaman **Tentang Kami** (layar `info`; tombol pertama di hero dan menu), memakai foto, logo, dan warna brosur: profil, visi misi, keunggulan, foto kegiatan, jenjang, program, ekstrakurikuler, foto fasilitas, prestasi, biaya, yang didapat, syarat, cara bayar, tanya-jawab, kontak, tombol Daftar sekarang. Bagian yang datanya belum ada menampilkan "segera diumumkan".
 
 Menunggu dari Ustadz:
-- Brosur PSB (foto/file) untuk halaman **Info PSB**: profil, program, fasilitas, rincian biaya per jenjang, yang didapat santri, syarat, tanya-jawab.
-- Nomor rekening tiap jenjang (bank, nomor, atas nama) → isi `BIAYA` di `src/config.ts`.
+- Rincian biaya per jenjang dan nomor rekening (bank, nomor, atas nama) → isi `BIAYA` di `src/config.ts`.
+- Daftar barang yang didapat santri → `YANG_DIDAPAT` di `src/config.ts`.
+- Jawaban resmi tanya-jawab (menjenguk, HP, jadwal pulang, dan lainnya) → `TANYA_JAWAB` di `src/config.ts`. Jangan mengarang jawaban.
 - Nomor WhatsApp panitia → `WA_PANITIA` di `src/config.ts`.
 
 Berikutnya (sudah disetujui arahnya):
-- Tambah tombol pertama **Info PSB** di hero (sebelum "Daftar sekarang" dan "Cek status") yang membuka halaman isi brosur, dengan tombol Daftar sekarang di bawahnya.
 - Uji coba daftar dengan data contoh, lalu hapus data uji sebelum link dibagikan.
 - Halaman panitia lain sesuai usulan akses.
 

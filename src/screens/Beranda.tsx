@@ -1,8 +1,9 @@
 import React from 'react';
-import { Text, View } from 'react-native';
-import { BIAYA, TAHUN_AJARAN, WA_PANITIA, WARNA } from '../config';
+import { Image, ImageBackground, Text, View } from 'react-native';
+import { TAHUN_AJARAN, WA_PANITIA, WARNA } from '../config';
 import { Judul, Kartu, Teks, Tombol } from '../ui';
 import type { Layar } from '../../App';
+import BiayaJenjang from './BiayaJenjang';
 
 const ALUR = [
   ['Daftar online', 'Isi data santri dan wali, prestasi, hobi, minat dan bakat. Unggah KK, akte, KTP orang tua, SKL, dan foto. Bayar DP.'],
@@ -21,14 +22,26 @@ const JADWAL = [
 export default function Beranda({ buka }: { buka: (l: Layar) => void }) {
   return (
     <View>
-      <View style={{ backgroundColor: WARNA.hijau, borderRadius: 20, padding: 28, marginBottom: 24 }}>
-        <Text accessibilityRole="header" style={{ color: WARNA.putih, fontSize: 32, fontWeight: '700', lineHeight: 40, marginBottom: 22 }}>
-          Penerimaan Santri Baru Tahun Ajaran {TAHUN_AJARAN}
-        </Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-          <Tombol label="Daftar sekarang" jenis="emas" onPress={() => buka('daftar')} />
-          <Tombol label="Cek status" jenis="garisTerang" onPress={() => buka('status')} />
-        </View>
+      <View style={{ borderRadius: 24, overflow: 'hidden', marginBottom: 28 }}>
+        <ImageBackground source={require('../../assets/brosur/santri-depan-sekolah.jpg')} resizeMode="cover" style={{ width: '100%' }}>
+          <View style={{ backgroundColor: 'rgba(16,48,44,0.78)', padding: 28, gap: 16 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Image source={require('../../assets/brosur/logo.png')} accessibilityLabel="Logo Alkhairaat" style={{ width: 56, height: 53 }} resizeMode="contain" />
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: WARNA.mint, fontSize: 18, fontWeight: '700', textAlign: 'left' }}>معهد الخيرات الإسلامي</Text>
+                <Text style={{ color: '#CFE7DA', fontSize: 13 }}>Pondok Pesantren Alkhairaat Tanjung Selor</Text>
+              </View>
+            </View>
+            <Text accessibilityRole="header" style={{ color: WARNA.putih, fontSize: 32, fontWeight: '800', lineHeight: 40 }}>
+              Penerimaan Santri Baru Tahun Ajaran {TAHUN_AJARAN}
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+              <Tombol label="Tentang Kami" jenis="emas" onPress={() => buka('info')} />
+              <Tombol label="Daftar sekarang" jenis="garisTerang" onPress={() => buka('daftar')} />
+              <Tombol label="Cek status" jenis="garisTerang" onPress={() => buka('status')} />
+            </View>
+          </View>
+        </ImageBackground>
       </View>
 
       <Judul>Alur pendaftaran</Judul>
@@ -64,36 +77,7 @@ export default function Beranda({ buka }: { buka: (l: Layar) => void }) {
       </Kartu>
 
       <Judul>Rincian biaya dan rekening</Judul>
-      {BIAYA.length === 0 ? (
-        <Kartu style={{ marginBottom: 24 }}>
-          <Teks lembut>Rincian biaya masuk dan nomor rekening tiap jenjang segera diumumkan panitia.</Teks>
-        </Kartu>
-      ) : (
-        <View style={{ gap: 12, marginBottom: 24 }}>
-          {BIAYA.map((b) => (
-            <Kartu key={b.jenjang} style={{ gap: 6 }}>
-              <Text style={{ fontWeight: '700', fontSize: 17, color: WARNA.teks }}>{b.jenjang}</Text>
-              {b.rincian.map(([n, v]) => (
-                <View key={n} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: WARNA.garis }}>
-                  <Teks style={{ flex: 1 }}>{n}</Teks>
-                  <Teks>{v}</Teks>
-                </View>
-              ))}
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderTopWidth: 1, borderTopColor: WARNA.teks }}>
-                <Text style={{ fontWeight: '700', color: WARNA.teks }}>Total</Text>
-                <Text style={{ fontWeight: '700', color: WARNA.hijau }}>{b.total}</Text>
-              </View>
-              {b.rekening && (
-                <View style={{ backgroundColor: WARNA.latar, borderRadius: 10, padding: 12 }}>
-                  <Teks lembut style={{ fontSize: 13 }}>Rekening {b.jenjang}</Teks>
-                  <Text style={{ fontWeight: '700', color: WARNA.teks }}>{b.rekening.bank} {b.rekening.nomor}</Text>
-                  <Teks>a.n. {b.rekening.atasNama}</Teks>
-                </View>
-              )}
-            </Kartu>
-          ))}
-        </View>
-      )}
+      <BiayaJenjang />
 
       <Judul>Jadwal penting</Judul>
       <Teks lembut style={{ marginBottom: 12 }}>Tanggal perkiraan, menunggu kalender 2027/2028.</Teks>
@@ -108,7 +92,7 @@ export default function Beranda({ buka }: { buka: (l: Layar) => void }) {
 
       <View style={{ backgroundColor: WARNA.hijauTua, borderRadius: 16, padding: 22, gap: 12 }}>
         <Text style={{ color: WARNA.putih, fontWeight: '700', fontSize: 16 }}>Butuh bantuan mengisi?</Text>
-        <Text style={{ color: '#D7E6DC', lineHeight: 22 }}>
+        <Text style={{ color: '#CFE7DA', lineHeight: 22 }}>
           Hubungi panitia atau koordinator daerah terdekat. WhatsApp panitia: {WA_PANITIA}
         </Text>
         <View style={{ flexDirection: 'row' }}>

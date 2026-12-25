@@ -8,17 +8,20 @@ export const WA_PANITIA = '[NOMOR WA PANITIA]';
 export const JENJANG = ['SMP putra', 'SMP putri', 'MA'] as const;
 export type Jenjang = (typeof JENJANG)[number];
 
+// Warna mengikuti brosur: hijau tua kebiruan, hijau mint, dan kuning logo.
 export const WARNA = {
-  hijau: '#0F5132',
-  hijauTua: '#0A3A24',
-  hijauMuda: '#E7EFE9',
-  emas: '#E3A93B',
-  emasTeks: '#2B1D04',
-  latar: '#F7F5EF',
+  hijau: '#1B4A44',
+  hijauTua: '#10302C',
+  hijauMuda: '#DDF1E6',
+  mint: '#8FD1AE',
+  emas: '#8FD1AE',
+  emasTeks: '#0F2E2A',
+  kuning: '#F2D21B',
+  latar: '#F3F7F4',
   putih: '#FFFFFF',
-  teks: '#1D2A24',
-  teksLembut: '#55625B',
-  garis: '#E4E0D4',
+  teks: '#18302C',
+  teksLembut: '#546660',
+  garis: '#DCE7E0',
   sukses: '#1E7A45',
   peringatan: '#9A5B00',
   bahaya: '#B42318',
@@ -34,3 +37,11 @@ export type RincianBiaya = {
 };
 
 export const BIAYA: RincianBiaya[] = [];
+
+// Barang yang didapat santri (diisi dari panitia), misalnya ['Seragam 4 stel', 'Kasur', ...].
+// Selama kosong, halaman Info PSB menampilkan "segera diumumkan".
+export const YANG_DIDAPAT: string[] = [];
+
+// Tanya-jawab wali santri: [pertanyaan, jawaban]. Hanya diisi dengan jawaban resmi panitia.
+// Selama kosong, halaman Info PSB menampilkan "segera diumumkan".
+export const TANYA_JAWAB: [string, string][] = [];

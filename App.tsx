@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Platform, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Image, Platform, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { WARNA } from './src/config';
 import { Judul, Kartu, Teks, Tombol } from './src/ui';
@@ -7,11 +7,13 @@ import Beranda from './src/screens/Beranda';
 import Daftar from './src/screens/Daftar';
 import Status from './src/screens/Status';
 import Bendahara from './src/screens/Bendahara';
+import Info from './src/screens/Info';
 
-export type Layar = 'beranda' | 'daftar' | 'status' | 'bendahara' | 'berhasil';
+export type Layar = 'beranda' | 'info' | 'daftar' | 'status' | 'bendahara' | 'berhasil';
 
 const MENU: [Layar, string][] = [
   ['beranda', 'Beranda'],
+  ['info', 'Tentang Kami'],
   ['daftar', 'Daftar'],
   ['status', 'Cek status'],
 ];
@@ -21,15 +23,22 @@ export default function App() {
   const [noBaru, setNoBaru] = useState('');
   const [hpBaru, setHpBaru] = useState('');
   const [tersalin, setTersalin] = useState(false);
+  const gulir = useRef<React.ComponentRef<typeof ScrollView>>(null);
+
+  // Pindah layar selalu mulai dari atas.
+  useEffect(() => { gulir.current?.scrollTo({ y: 0, animated: false }); }, [layar]);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: WARNA.latar }}>
       <StatusBar style="dark" />
       <View style={{ backgroundColor: WARNA.putih, borderBottomWidth: 1, borderBottomColor: WARNA.garis }}>
         <View style={{ maxWidth: 960, width: '100%', alignSelf: 'center', paddingHorizontal: 20, paddingVertical: 12, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <Pressable accessibilityRole="link" onPress={() => setLayar('beranda')}>
-            <Text style={{ fontWeight: '700', fontSize: 16, color: WARNA.teks }}>PSB Alkhairaat Tanjung Selor</Text>
-            <Text style={{ fontSize: 12, color: WARNA.teksLembut }}>Penerimaan Santri Baru Tahun Ajaran 2027–2028</Text>
+          <Pressable accessibilityRole="link" onPress={() => setLayar('beranda')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Image source={require('./assets/brosur/logo.png')} accessibilityLabel="Logo Alkhairaat" style={{ width: 38, height: 36 }} resizeMode="contain" />
+            <View>
+              <Text style={{ fontWeight: '700', fontSize: 16, color: WARNA.teks }}>PSB Alkhairaat Tanjung Selor</Text>
+              <Text style={{ fontSize: 12, color: WARNA.teksLembut }}>Penerimaan Santri Baru Tahun Ajaran 2027–2028</Text>
+            </View>
           </Pressable>
           <View style={{ flexDirection: 'row', gap: 4 }}>
             {MENU.map(([k, l]) => (
@@ -41,9 +50,10 @@ export default function App() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingVertical: 24 }}>
+      <ScrollView ref={gulir} contentContainerStyle={{ paddingVertical: 24 }}>
         <View style={{ maxWidth: 960, width: '100%', alignSelf: 'center', paddingHorizontal: 20 }}>
           {layar === 'beranda' && <Beranda buka={setLayar} />}
+          {layar === 'info' && <Info buka={setLayar} />}
           {layar === 'daftar' && <Daftar selesai={(no, hp) => { setNoBaru(no); setHpBaru(hp); setTersalin(false); setLayar('berhasil'); }} />}
           {layar === 'status' && <Status noAwal={noBaru} hpAwal={hpBaru} />}
           {layar === 'bendahara' && <Bendahara />}
