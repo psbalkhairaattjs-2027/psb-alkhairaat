@@ -93,9 +93,10 @@ function Foto({ src, ket, rasio = 4 / 3 }: { src: ImageSourcePropType; ket?: str
 function PanitiaFoto({ lebar }: { lebar: boolean }) {
   const t = lebar ? 360 : 230;
   return (
-    <View style={{ width: lebar ? 360 : '100%', minHeight: t + 24, alignSelf: 'stretch', alignItems: 'center', overflow: 'hidden' }}>
-      <View style={{ position: 'absolute', bottom: -t * 0.45, width: t * 1.25, height: t * 1.25, borderRadius: t, backgroundColor: 'rgba(143,209,174,0.16)' }} />
-      <View style={{ position: 'absolute', bottom: -t * 0.3, width: t * 0.95, height: t * 0.95, borderRadius: t, backgroundColor: 'rgba(143,209,174,0.14)' }} />
+    <View style={{ width: lebar ? 360 : '100%', minHeight: t + 24, alignSelf: 'stretch', alignItems: 'center' }}>
+      {/* Lengkung latar (seperti di brosur), tidak keluar dari kotak */}
+      <View style={{ position: 'absolute', bottom: 0, width: t * 1.2, height: t * 0.8, borderTopLeftRadius: t * 0.6, borderTopRightRadius: t * 0.6, backgroundColor: 'rgba(143,209,174,0.14)' }} />
+      <View style={{ position: 'absolute', bottom: 0, width: t * 0.9, height: t * 0.62, borderTopLeftRadius: t * 0.45, borderTopRightRadius: t * 0.45, backgroundColor: 'rgba(143,209,174,0.14)' }} />
       <View style={{ position: 'absolute', bottom: 0, flexDirection: 'row', alignItems: 'flex-end' }}>
         <Image source={FOTO.ustadz1} accessibilityLabel="Panitia PSB" style={{ height: t, width: (t * 232) / 434, marginRight: -t * 0.06 }} resizeMode="contain" />
         <Image source={FOTO.ustadz2} accessibilityLabel="Panitia PSB" style={{ height: t * 0.97, width: (t * 0.97 * 191) / 420 }} resizeMode="contain" />
