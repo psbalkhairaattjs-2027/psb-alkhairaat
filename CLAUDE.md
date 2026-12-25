@@ -33,7 +33,7 @@ Repository ini **Public** (syarat GitHub Pages gratis). Jangan menulis PIN, kata
 
 - Jenjang di web: SMP putra, SMP putri, MA. SD tidak mendaftar lewat web ini (diurus sekolah SD), kecuali pembayaran satu pintu.
 - Semua pendaftar diterima; tes dipakai untuk pemetaan kelas dan pembinaan.
-- Pendaftaran online: data santri dan wali, prestasi, hobi, minat dan bakat; unggah KK, akte, KTP orang tua, SKL, foto (KK, akte, foto wajib). Berkas dicek petugas di Drive; tidak ada cek berkas asli.
+- Pendaftaran online: data santri dan wali, prestasi, hobi, minat dan bakat; unggah KK, akte, KTP orang tua, SKL, foto (semua wajib; SKL boleh menyusul saat daftar ulang). Berkas dicek petugas di Drive; tidak ada cek berkas asli.
 - Nomor pendaftaran otomatis: SMPA-001 (SMP putra), SMPI-001 (SMP putri), MA-001. Muncul di layar setelah daftar, ada tombol salin. Lupa nomor: cari dengan nomor HP wali.
 - Daftar ulang online 2 minggu sebelum masuk (perkiraan 17 Juni 2027): konfirmasi masuk, bukti cicilan kedua, berkas yang kurang. Wali tidak perlu datang.
 - Sehari sebelum masuk (perkiraan 28 Juni 2027): surat pernyataan bermaterai, tes (tulis, baca Qur'an, praktik shalat), ambil seragam; bordir oleh wali sendiri.

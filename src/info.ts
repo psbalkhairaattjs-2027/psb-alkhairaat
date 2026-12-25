@@ -83,8 +83,8 @@ export const SYARAT: [string, boolean][] = [
   ['Kartu Keluarga (KK)', true],
   ['Akte kelahiran', true],
   ['Pas foto', true],
-  ['KTP orang tua (ayah dan ibu)', false],
-  ['Surat keterangan lulus (SKL)', false],
+  ['KTP orang tua (ayah dan ibu)', true],
+  ['Surat keterangan lulus (SKL)', true],
 ];
 
 export const ALAMAT = 'Jl. Jelarai RT 01, Tanjung Selor, Bulungan, Kalimantan Utara';
