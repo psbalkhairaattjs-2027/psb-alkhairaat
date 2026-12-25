@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Berkas, panggil, pilihBerkas } from '../api';
 import { BIAYA, JENJANG, Jenjang, WARNA } from '../config';
 import { Isian, Judul, Kartu, Pesan, Pilihan, Teks, Tombol } from '../ui';
+import { teksRekening } from './BiayaJenjang';
 
 type KunciBerkas = 'kk' | 'akte' | 'ktp' | 'skl' | 'foto';
 const DAFTAR_BERKAS: [KunciBerkas, string][] = [
@@ -298,7 +299,7 @@ export default function Daftar({ selesai, keAtas }: { selesai: (no: string, hp: 
               <View style={{ backgroundColor: WARNA.latar, borderRadius: 12, padding: 14, marginBottom: 12, gap: 2 }}>
                 <Teks lembut style={{ fontSize: 13 }}>Total biaya masuk {b.jenjang}</Teks>
                 <Text style={{ fontWeight: '700', fontSize: 18, color: WARNA.teks }}>{b.total}</Text>
-                {b.rekening && <Teks>Transfer ke {b.rekening.bank} {b.rekening.nomor} a.n. {b.rekening.atasNama}</Teks>}
+                {b.rekening && <Teks>Transfer ke {teksRekening(b.rekening)} a.n. {b.rekening.atasNama}</Teks>}
               </View>
             );
           })()}

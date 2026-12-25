@@ -3,6 +3,7 @@ export const API_URL = 'https://script.google.com/macros/s/AKfycbzrf0UxnJijnHrk6
 
 export const NAMA_PONDOK = 'Pondok Pesantren Alkhairaat Tanjung Selor';
 export const TAHUN_AJARAN = '2027–2028';
+export const ALAMAT_WEB = 'https://psbalkhairaattjs-2027.github.io/psb-alkhairaat/';
 // WhatsApp admin pendaftaran per jenjang (tanpa nama, karena repository Public).
 export const WA_ADMIN: { jenjang: string; nomor: string }[] = [
   { jenjang: 'SMP putra', nomor: '085174278414' },
@@ -37,15 +38,31 @@ export const WARNA = {
 export type RincianBiaya = {
   jenjang: Jenjang;
   total: string;
+  // [nama, nominal]. Nominal per item dikosongkan sampai angka yang benar dikonfirmasi panitia.
   rincian: [string, string][];
   rekening: { bank: string; nomor: string; atasNama: string } | null;
 };
 
-export const BIAYA: RincianBiaya[] = [];
+const RINCIAN_MASUK: [string, string][] = [
+  ['Biaya pembangunan', ''],
+  ['Seragam sekolah dan kelengkapan asrama (ranjang, kasur busa, bantal, lemari pakaian)', ''],
+  ['SPP bulan pertama (SPP, makan 3 kali sehari, ekstrakurikuler)', ''],
+];
+const REK_SMP = { bank: '', nomor: '0072206053', atasNama: 'SMP AL-KHAIRAAT' };
+const REK_MA = { bank: '', nomor: '0072206045', atasNama: 'MA AL-KHAIRAAT' };
+
+export const BIAYA: RincianBiaya[] = [
+  { jenjang: 'SMP putra', total: 'Rp 7.500.000', rincian: RINCIAN_MASUK, rekening: REK_SMP },
+  { jenjang: 'SMP putri', total: 'Rp 7.500.000', rincian: RINCIAN_MASUK, rekening: REK_SMP },
+  { jenjang: 'MA', total: 'Rp 7.500.000', rincian: RINCIAN_MASUK, rekening: REK_MA },
+];
 
 // Barang yang didapat santri (diisi dari panitia), misalnya ['Seragam 4 stel', 'Kasur', ...].
 // Selama kosong, halaman Info PSB menampilkan "segera diumumkan".
-export const YANG_DIDAPAT: string[] = [];
+export const YANG_DIDAPAT: string[] = [
+  'Seragam sekolah', 'Ranjang', 'Kasur busa', 'Bantal', 'Lemari pakaian',
+  'Makan 3 kali sehari', 'Kegiatan ekstrakurikuler',
+];
 
 // Tanya-jawab wali santri: [pertanyaan, jawaban]. Hanya diisi dengan jawaban resmi panitia.
 // Selama kosong, halaman Info PSB menampilkan "segera diumumkan".

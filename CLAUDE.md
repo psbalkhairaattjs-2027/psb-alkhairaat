@@ -23,9 +23,9 @@ Repository ini **Public** (syarat GitHub Pages gratis). Jangan menulis PIN, kata
 ## Susunan teknis
 
 - Expo (React Native Web), navigasi sederhana berbasis state di `App.tsx` (bukan Expo Router).
-- Layar: `src/screens/Beranda.tsx`, `Info.tsx`, `Daftar.tsx`, `Status.tsx`, `Bendahara.tsx`. Rincian biaya tampil lewat `BiayaJenjang.tsx` (dipakai Beranda dan Info). Isi brosur ada di `src/info.ts`; foto dan logo dari brosur di `assets/brosur/`. Warna di `WARNA` (`src/config.ts`) mengikuti brosur: hijau tua kebiruan, mint, kuning logo. Komponen di `src/ui.tsx`, panggilan server di `src/api.ts`, pengaturan di `src/config.ts`.
-- Backend: `apps-script/Code.gs`. Aksi: `daftar`, `status` (dengan nomor pendaftaran, atau hanya nomor HP untuk mencari), `unggahBukti` (tahap `dp`, `cicilan2`, `lunas`), `masuk`, `daftarBendahara`, `tandai`.
-- PIN bendahara disimpan di Properti Skrip Apps Script (bukan di kode). Empat PIN: koordinator, SMP putra, SMP putri, MA.
+- Layar: `src/screens/Beranda.tsx`, `Info.tsx`, `Daftar.tsx`, `Status.tsx`, `Bendahara.tsx`, `Admin.tsx` (cek berkas). Rincian biaya tampil lewat `BiayaJenjang.tsx` (dipakai Beranda dan Info). Isi brosur ada di `src/info.ts`; foto dan logo dari brosur di `assets/brosur/`. Warna di `WARNA` (`src/config.ts`) mengikuti brosur: hijau tua kebiruan, mint, kuning logo. Komponen di `src/ui.tsx`, panggilan server di `src/api.ts`, pengaturan di `src/config.ts`.
+- Backend: `apps-script/Code.gs`. Aksi: `daftar`, `status` (dengan nomor pendaftaran, atau hanya nomor HP untuk mencari; ikut rincian cek berkas), `unggahBukti` (tahap `dp`, `cicilan2`, `lunas`), `masuk`, `daftarBendahara`, `tandai` (Sudah dicek / Tidak cocok / Lunas), `unggahUlang`, `masukAdmin`, `daftarAdmin`, `cekBerkas`. Berkas di Drive: `Berkas PSB 2027-2028/<jenjang>/<NoDaftar - Nama>`; folder di Sampah dilewati.
+- PIN disimpan di Properti Skrip Apps Script (bukan di kode). Bendahara: koordinator, SMP putra, SMP putri, MA. Admin berkas: SMP putra, SMP putri, MA; PIN koordinator juga bisa masuk halaman admin.
 - Terbit otomatis: setiap push ke `main` menjalankan `.github/workflows/pages.yml` (expo export → GitHub Pages). `app.json` memakai `experiments.baseUrl` = `/psb-alkhairaat`.
 - Mengubah backend: tempel isi `apps-script/Code.gs` ke editor Apps Script akun PSB, simpan, jalankan `setup` bila kolom berubah, lalu Terapkan → Kelola deployment → edit → Versi baru (URL tetap sama). Perbarui backend dulu sebelum push frontend yang bergantung padanya.
 
@@ -41,6 +41,8 @@ Repository ini **Public** (syarat GitHub Pages gratis). Jangan menulis PIN, kata
 - Pendaftaran dibuka 1 Desember 2026. Tanggal lain masih perkiraan, menunggu kalender 2027/2028.
 - Pembayaran dicicil 3 kali: (1) setelah mengisi Google Form/web pendaftaran: DP minimal 50%, boleh kurang jika tidak mampu; (2) daftar ulang: cicilan kedua; (3) hari masuk: lunas.
 - Wajib transfer ke rekening masing-masing jenjang; panitia tidak menerima tunai. Yang ingin tunai dibantu mengisi slip setoran Bank BPD, lalu kirim bukti.
+- Berkas dicek 3 admin WA per jenjang (halaman Admin): tiap berkas Sesuai / Perlu diganti + catatan; status berkas Lengkap / Kurang / Perlu dicek otomatis. Wali melihat hasilnya dan unggah ulang berkas yang ditolak di menu Cek status (file lama tetap di Drive).
+- Pembayaran cukup klik per tahap (Cocok / Tidak cocok); Cocok pada tahap pelunasan = Lunas. Tidak ada input nominal oleh bendahara.
 - Bukti bayar semua tahap dikirim lewat menu Cek status. Bendahara jenjang mengecek, menandai cocok/lunas, dan bisa mengingatkan wali lewat tombol WhatsApp.
 - Bendahara per jenjang melapor ke Koordinator Bendahara (Ketua panitia).
 - Usulan akses panitia (belum dibuat): Ketua/PJ lihat semua; Sekretaris semua data dan unduh; bendahara jenjang hanya jenjangnya; Pendaftaran cek berkas; Tes isi nilai (hanya nama dan jenjang); Perlengkapan dan Seragam lihat daftar santri fix; Humas lihat jumlah per daerah.
@@ -55,8 +57,8 @@ Selesai:
 - Tombol WhatsApp admin per jenjang (`WA_ADMIN` di `src/config.ts`, komponen `TombolWA.tsx`) di Beranda dan Tentang Kami; tombol Instagram, Facebook, TikTok (`MEDSOS` di `src/info.ts`).
 
 Menunggu dari Ustadz:
-- Rincian biaya per jenjang dan nomor rekening (bank, nomor, atas nama) → isi `BIAYA` di `src/config.ts`.
-- Daftar barang yang didapat santri → `YANG_DIDAPAT` di `src/config.ts`.
+- Nama bank rekening SMP dan MA (nomor dan atas nama sudah ada di `BIAYA`).
+- Angka rincian per item biaya masuk: total Rp 7.500.000 benar, tetapi rincian dari panitia berjumlah Rp 7.450.000 (salah ketik dari data tahun lalu), jadi angka per item belum ditampilkan.
 - Jawaban resmi tanya-jawab (menjenguk, HP, jadwal pulang, dan lainnya) → `TANYA_JAWAB` di `src/config.ts`. Jangan mengarang jawaban.
 
 Berikutnya (sudah disetujui arahnya):

@@ -86,11 +86,11 @@ export function Pilihan<T extends string>({
 
 export function Lencana({ status }: { status: string }) {
   const warna =
-    status === 'Sudah dicek' || status === 'Lengkap' || status === 'Lunas'
+    status === 'Sudah dicek' || status === 'Lengkap' || status === 'Lunas' || status === 'Sesuai'
       ? WARNA.sukses
       : status === 'Perlu dicek'
       ? WARNA.peringatan
-      : status === 'Kurang'
+      : status === 'Kurang' || status === 'Perlu diganti' || status === 'Tidak cocok' || status === 'Belum diunggah'
       ? WARNA.bahaya
       : WARNA.teksLembut;
   return <Text style={{ color: warna, fontWeight: '700' }}>{status || 'Belum'}</Text>;

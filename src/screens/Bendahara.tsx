@@ -111,8 +111,8 @@ export default function Bendahara() {
               </View>
               <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
                 {!!t.bukti && <Tombol label="Lihat bukti" jenis="garis" kecil onPress={() => Linking.openURL(t.bukti)} />}
-                {t.status === 'Perlu dicek' && <Tombol label="Cocok" kecil onPress={() => tandai(s, kunci)} />}
-                {t.status === 'Perlu dicek' && <Tombol label="Tidak cocok" jenis="garis" kecil onPress={() => tandai(s, kunci, 'Belum')} />}
+                {t.status === 'Perlu dicek' && s.lunas.status !== 'Lunas' && <Tombol label={kunci === 'lunas' ? 'Cocok (lunas)' : 'Cocok'} kecil onPress={() => tandai(s, kunci)} />}
+                {t.status === 'Perlu dicek' && <Tombol label="Tidak cocok" jenis="garis" kecil onPress={() => tandai(s, kunci, 'Tidak cocok')} />}
               </View>
             </View>
           ))}

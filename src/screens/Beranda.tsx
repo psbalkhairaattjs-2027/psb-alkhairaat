@@ -97,7 +97,8 @@ export default function Beranda({ buka }: { buka: (l: Layar) => void }) {
           Hubungi admin pendaftaran sesuai jenjang lewat WhatsApp:
         </Text>
         <TombolWA />
-        <View style={{ flexDirection: 'row' }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Tombol label="Masuk admin" jenis="garisTerang" kecil onPress={() => buka('admin')} />
           <Tombol label="Masuk bendahara" jenis="garisTerang" kecil onPress={() => buka('bendahara')} />
         </View>
       </View>

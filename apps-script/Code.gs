@@ -30,8 +30,19 @@ var KOLOM = ['NoDaftar', 'Waktu', 'Jenjang']
     'KK', 'Akte', 'KTPOrangTua', 'SKL', 'StatusBerkas',
     'DP_Nominal', 'DP_Bukti', 'DP_Status',
     'C2_Nominal', 'C2_Bukti', 'C2_Status',
-    'Lunas_Status', 'L_Nominal', 'L_Bukti'
+    'Lunas_Status', 'L_Nominal', 'L_Bukti',
+    'Cek_KK', 'Cek_Akte', 'Cek_KTP', 'Cek_SKL', 'Cek_Foto'
   ]);
+
+// Berkas wajib: kunci dari web -> kolom tautan, kolom hasil cek admin, nama file.
+// Isi kolom cek: 'Perlu dicek', 'Sesuai', atau 'Perlu diganti: <catatan>'.
+var BERKAS = {
+  kk: { kolom: 'KK', cek: 'Cek_KK', label: 'KK' },
+  akte: { kolom: 'Akte', cek: 'Cek_Akte', label: 'Akte' },
+  ktp: { kolom: 'KTPOrangTua', cek: 'Cek_KTP', label: 'KTP orang tua' },
+  skl: { kolom: 'SKL', cek: 'Cek_SKL', label: 'SKL' },
+  foto: { kolom: 'Foto', cek: 'Cek_Foto', label: 'Foto' }
+};
 
 // Isian yang diketik wali (selain berkas dan kolom yang diisi sistem/panitia).
 var ISIAN_WALI = KOLOM_SANTRI.concat(KOLOM_WALI, KOLOM_TAMBAHAN).filter(function (k) {
@@ -63,7 +74,8 @@ function setup() {
   sh.setFrozenRows(1);
   folderUtama_();
   var p = PropertiesService.getScriptProperties();
-  ['PIN_SMP_PUTRA', 'PIN_SMP_PUTRI', 'PIN_MA', 'PIN_KOORDINATOR'].forEach(function (k) {
+  ['PIN_SMP_PUTRA', 'PIN_SMP_PUTRI', 'PIN_MA', 'PIN_KOORDINATOR',
+   'PIN_ADMIN_SMP_PUTRA', 'PIN_ADMIN_SMP_PUTRI', 'PIN_ADMIN_MA'].forEach(function (k) {
     if (!p.getProperty(k)) p.setProperty(k, String(Math.floor(100000 + Math.random() * 900000)));
   });
   Logger.log(p.getProperties());
@@ -84,6 +96,10 @@ function doPost(e) {
     if (aksi === 'masuk') return json_(masuk_(req.pin));
     if (aksi === 'daftarBendahara') return json_(daftarBendahara_(req.pin));
     if (aksi === 'tandai') return json_(tandai_(req));
+    if (aksi === 'unggahUlang') return json_(unggahUlang_(req));
+    if (aksi === 'masukAdmin') return json_(masukAdmin_(req.pin));
+    if (aksi === 'daftarAdmin') return json_(daftarAdmin_(req.pin));
+    if (aksi === 'cekBerkas') return json_(cekBerkas_(req));
     return json_({ ok: false, pesan: 'Aksi tidak dikenal' });
   } catch (err) {
     return json_({ ok: false, pesan: String(err) });
@@ -101,7 +117,7 @@ function daftar_(d) {
   try {
     var sh = sheet_();
     var no = nomorBaru_(sh, d.jenjang);
-    var folder = folderSantri_(no, String(d.isian.Nama).trim());
+    var folder = folderSantri_(no, String(d.isian.Nama).trim(), d.jenjang);
     var link = function (f, label) { return f ? simpanFile_(folder, f, label) : ''; };
     var baris = {
       NoDaftar: no, Waktu: new Date(), Jenjang: d.jenjang,
@@ -114,6 +130,7 @@ function daftar_(d) {
       KTPOrangTua: link(d.berkas && d.berkas.ktp, 'KTP orang tua'),
       SKL: link(d.berkas && d.berkas.skl, 'SKL'),
       StatusBerkas: 'Perlu dicek',
+      Cek_KK: 'Perlu dicek', Cek_Akte: 'Perlu dicek', Cek_KTP: 'Perlu dicek', Cek_SKL: 'Perlu dicek', Cek_Foto: 'Perlu dicek',
       DP_Nominal: d.dpNominal || '',
       DP_Bukti: link(d.buktiDP, 'Bukti DP'),
       DP_Status: d.buktiDP ? 'Perlu dicek' : 'Belum',
@@ -150,7 +167,8 @@ function status_(noDaftar, hp) {
     santri: { noDaftar: d.NoDaftar, nama: d.Nama, jenjang: d.Jenjang },
     status: {
       berkas: d.StatusBerkas, dp: d.DP_Status, cicilan2: d.C2_Status, lunas: d.Lunas_Status
-    }
+    },
+    berkas: rincianBerkas_(d, false)
   };
 }
 
@@ -162,7 +180,7 @@ function unggahBukti_(req) {
   var t = TAHAP[req.tahap];
   if (!t) return { ok: false, pesan: 'Tahap pembayaran tidak dikenal.' };
   if (!req.bukti) return { ok: false, pesan: 'Bukti transfer belum dipilih.' };
-  var folder = folderSantri_(r.data.NoDaftar, r.data.Nama);
+  var folder = folderSantri_(r.data.NoDaftar, r.data.Nama, r.data.Jenjang);
   setSel_(r.row, t.bukti, simpanFile_(folder, req.bukti, t.label));
   setSel_(r.row, t.nominal, req.nominal || '');
   setSel_(r.row, t.status, 'Perlu dicek');
@@ -217,9 +235,100 @@ function tandai_(req) {
   var t = TAHAP[req.tahap];
   if (!t) return { ok: false, pesan: 'Tahap tidak dikenal.' };
   var nilai = req.nilai || 'Sudah dicek';
+  if (['Sudah dicek', 'Tidak cocok', 'Lunas', 'Belum'].indexOf(nilai) < 0) return { ok: false, pesan: 'Nilai tidak dikenal.' };
   if (req.tahap === 'lunas' && nilai === 'Sudah dicek') nilai = 'Lunas';
   setSel_(r.row, t.status, nilai);
   return { ok: true };
+}
+
+/* ---------- Berkas: cek admin dan unggah ulang ---------- */
+
+function rincianBerkas_(d, denganTautan) {
+  var hasil = {};
+  Object.keys(BERKAS).forEach(function (k) {
+    var b = BERKAS[k];
+    var cek = String(d[b.cek] || (d[b.kolom] ? 'Perlu dicek' : 'Belum diunggah'));
+    var status = cek.indexOf('Perlu diganti') === 0 ? 'Perlu diganti' : cek;
+    var catatan = status === 'Perlu diganti' ? cek.replace(/^Perlu diganti:?\s*/, '') : '';
+    hasil[k] = { status: status, catatan: catatan };
+    if (denganTautan) hasil[k].tautan = d[b.kolom] || '';
+  });
+  return hasil;
+}
+
+function hitungStatusBerkas_(d) {
+  var r = rincianBerkas_(d, false);
+  var nilai = Object.keys(r).map(function (k) { return r[k].status; });
+  if (nilai.indexOf('Perlu diganti') > -1 || nilai.indexOf('Belum diunggah') > -1) return 'Kurang';
+  if (nilai.every(function (v) { return v === 'Sesuai'; })) return 'Lengkap';
+  return 'Perlu dicek';
+}
+
+function unggahUlang_(req) {
+  var r = cariBaris_(req.noDaftar);
+  if (!r || normalHP_(r.data.HPWali) !== normalHP_(req.hp)) {
+    return { ok: false, pesan: 'Nomor pendaftaran atau nomor HP tidak cocok.' };
+  }
+  var b = BERKAS[req.jenis];
+  if (!b) return { ok: false, pesan: 'Jenis berkas tidak dikenal.' };
+  if (!req.berkas) return { ok: false, pesan: 'Berkas belum dipilih.' };
+  if (String(r.data[b.cek]) === 'Sesuai') return { ok: false, pesan: 'Berkas ini sudah dinyatakan sesuai.' };
+  var folder = folderSantri_(r.data.NoDaftar, r.data.Nama, r.data.Jenjang);
+  var tautan = simpanFile_(folder, req.berkas, b.label + ' (ulang)');
+  setSel_(r.row, b.kolom, tautan);
+  setSel_(r.row, b.cek, 'Perlu dicek');
+  r.data[b.kolom] = tautan; r.data[b.cek] = 'Perlu dicek';
+  setSel_(r.row, 'StatusBerkas', hitungStatusBerkas_(r.data));
+  return { ok: true };
+}
+
+function peranAdmin_(pin) {
+  var p = PropertiesService.getScriptProperties();
+  if (!pin) return null;
+  if (pin === p.getProperty('PIN_KOORDINATOR')) return { nama: 'Koordinator (semua jenjang)', jenjang: null };
+  if (pin === p.getProperty('PIN_ADMIN_SMP_PUTRA')) return { nama: 'Admin SMP putra', jenjang: 'SMP putra' };
+  if (pin === p.getProperty('PIN_ADMIN_SMP_PUTRI')) return { nama: 'Admin SMP putri', jenjang: 'SMP putri' };
+  if (pin === p.getProperty('PIN_ADMIN_MA')) return { nama: 'Admin MA', jenjang: 'MA' };
+  return null;
+}
+
+function masukAdmin_(pin) {
+  var p = peranAdmin_(pin);
+  return p ? { ok: true, peran: p } : { ok: false, pesan: 'PIN salah.' };
+}
+
+function daftarAdmin_(pin) {
+  var p = peranAdmin_(pin);
+  if (!p) return { ok: false, pesan: 'PIN salah.' };
+  var hasil = semuaBaris_().filter(function (d) {
+    return d.NoDaftar && (!p.jenjang || d.Jenjang === p.jenjang);
+  }).map(function (d) {
+    return {
+      noDaftar: d.NoDaftar, nama: d.Nama, jenjang: d.Jenjang, hp: String(d.HPWali),
+      namaWali: d.NamaWali || d.NamaAyah || d.NamaIbu,
+      statusBerkas: d.StatusBerkas, berkas: rincianBerkas_(d, true)
+    };
+  });
+  return { ok: true, peran: p, santri: hasil };
+}
+
+function cekBerkas_(req) {
+  var p = peranAdmin_(req.pin);
+  if (!p) return { ok: false, pesan: 'PIN salah.' };
+  var r = cariBaris_(req.noDaftar);
+  if (!r) return { ok: false, pesan: 'Santri tidak ditemukan.' };
+  if (p.jenjang && r.data.Jenjang !== p.jenjang) return { ok: false, pesan: 'Bukan jenjang Anda.' };
+  var b = BERKAS[req.jenis];
+  if (!b) return { ok: false, pesan: 'Jenis berkas tidak dikenal.' };
+  var nilai;
+  if (req.nilai === 'Sesuai') nilai = 'Sesuai';
+  else if (req.nilai === 'Perlu diganti') nilai = 'Perlu diganti: ' + String(req.catatan || '').trim();
+  else return { ok: false, pesan: 'Nilai tidak dikenal.' };
+  setSel_(r.row, b.cek, nilai);
+  r.data[b.cek] = nilai;
+  var st = hitungStatusBerkas_(r.data);
+  setSel_(r.row, 'StatusBerkas', st);
+  return { ok: true, statusBerkas: st };
 }
 
 /* ---------- Pembantu ---------- */
@@ -228,16 +337,22 @@ function sheet_() {
   return SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(SHEET_NAME);
 }
 
-function folderUtama_() {
-  var it = DriveApp.getFoldersByName(FOLDER_NAME);
-  return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);
+// Folder yang ada di Sampah dilewati, supaya berkas baru tidak masuk ke folder lama yang sudah dihapus.
+function cariFolder_(it) {
+  while (it.hasNext()) { var f = it.next(); if (!f.isTrashed()) return f; }
+  return null;
 }
 
-function folderSantri_(no, nama) {
-  var induk = folderUtama_();
+function folderUtama_() {
+  return cariFolder_(DriveApp.getFoldersByName(FOLDER_NAME)) || DriveApp.createFolder(FOLDER_NAME);
+}
+
+// Berkas PSB 2027-2028 / <jenjang> / <NoDaftar - Nama>
+function folderSantri_(no, nama, jenjang) {
+  var utama = folderUtama_();
+  var induk = jenjang ? (cariFolder_(utama.getFoldersByName(jenjang)) || utama.createFolder(jenjang)) : utama;
   var namaFolder = no + ' - ' + nama;
-  var it = induk.getFoldersByName(namaFolder);
-  return it.hasNext() ? it.next() : induk.createFolder(namaFolder);
+  return cariFolder_(induk.getFoldersByName(namaFolder)) || induk.createFolder(namaFolder);
 }
 
 function simpanFile_(folder, f, label) {

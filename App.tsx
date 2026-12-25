@@ -6,10 +6,11 @@ import { Judul, Kartu, Teks, Tombol } from './src/ui';
 import Beranda from './src/screens/Beranda';
 import Daftar from './src/screens/Daftar';
 import Status from './src/screens/Status';
+import Admin from './src/screens/Admin';
 import Bendahara from './src/screens/Bendahara';
 import Info from './src/screens/Info';
 
-export type Layar = 'beranda' | 'info' | 'daftar' | 'status' | 'bendahara' | 'berhasil';
+export type Layar = 'beranda' | 'info' | 'daftar' | 'status' | 'bendahara' | 'admin' | 'berhasil';
 
 const MENU: [Layar, string][] = [
   ['beranda', 'Beranda'],
@@ -57,6 +58,7 @@ export default function App() {
           {layar === 'daftar' && <Daftar keAtas={() => gulir.current?.scrollTo({ y: 0, animated: false })} selesai={(no, hp) => { setNoBaru(no); setHpBaru(hp); setTersalin(false); setLayar('berhasil'); }} />}
           {layar === 'status' && <Status noAwal={noBaru} hpAwal={hpBaru} />}
           {layar === 'bendahara' && <Bendahara />}
+          {layar === 'admin' && <Admin />}
           {layar === 'berhasil' && (
             <Kartu style={{ gap: 12 }}>
               <Judul>Pendaftaran terkirim</Judul>
