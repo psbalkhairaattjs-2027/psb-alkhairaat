@@ -38,7 +38,7 @@ function PilihFile({ label, berkas, onPilih }: { label: string; berkas?: Berkas 
 }
 
 // Isian formulir. Kunci = nama kolom di Sheet (urutannya mengikuti formulir SSMS).
-type Bidang = { k: string; l: string; w?: boolean; ph?: string; kb?: 'numeric' | 'phone-pad'; bb?: boolean; pil?: string[] };
+type Bidang = { k: string; l: string; w?: boolean; ph?: string; kb?: 'numeric' | 'phone-pad'; bb?: boolean; pil?: string[]; rp?: boolean };
 type Kelompok = { judul: string; ket?: string; bidang: Bidang[] };
 
 const SANTRI: Kelompok[] = [
@@ -117,13 +117,14 @@ const WALI: Kelompok[] = [
     ket: 'Wali adalah orang tua atau orang yang bertanggung jawab atas santri.',
     bidang: [
       { k: 'NamaWali', l: 'Nama wali', w: true },
+      { k: 'PanggilanWali', l: 'Wali dipanggil (untuk pesan WhatsApp dari panitia)', w: true, pil: ['Bapak', 'Ibu'] },
       { k: 'TempatLahirWali', l: 'Tempat lahir wali', w: true },
       { k: 'TanggalLahirWali', l: 'Tanggal lahir wali', w: true, ph: 'Contoh: 20-08-1985' },
       { k: 'AgamaWali', l: 'Agama' },
       { k: 'WargaNegaraWali', l: 'Warga negara wali', w: true },
       { k: 'PendidikanWali', l: 'Pendidikan terakhir wali', w: true, pil: ['Tidak sekolah', 'SD', 'SMP', 'SMA / sederajat', 'D1–D3', 'S1', 'S2', 'S3'] },
       { k: 'PekerjaanWali', l: 'Pekerjaan wali', w: true },
-      { k: 'PenghasilanWali', l: 'Penghasilan wali per bulan', w: true, ph: 'Contoh: 3.000.000' },
+      { k: 'PenghasilanWali', l: 'Penghasilan wali per bulan', w: true, rp: true },
       { k: 'EmailWali', l: 'Email wali' },
       { k: 'NoTelpWali', l: 'Nomor telepon rumah wali', kb: 'phone-pad' },
     ],
@@ -207,7 +208,9 @@ export default function Daftar({ selesai, keAtas }: { selesai: (no: string, hp: 
   }
 
   const tampil = (b: Bidang) =>
-    b.pil ? (
+    b.rp ? (
+      <IsianRupiah key={b.k} label={b.l + (b.w ? ' *' : '')} value={f[b.k] || ''} onChangeText={isi(b.k)} />
+    ) : b.pil ? (
       <Pilihan key={b.k} label={b.l} pilihan={b.pil} nilai={f[b.k] || ''} onPilih={(v) => setF((o) => ({ ...o, [b.k]: v }))} />
     ) : (
       <Isian key={b.k} label={b.l} wajib={b.w} placeholder={b.ph} keyboardType={b.kb} banyakBaris={b.bb} value={f[b.k] || ''} onChangeText={isi(b.k)} />

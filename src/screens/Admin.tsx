@@ -8,7 +8,7 @@ import { Isian, Judul, Kartu, Lencana, Pesan, Teks, Tombol } from '../ui';
 type Cek = { status: string; catatan: string; tautan: string };
 type JenisBerkas = 'kk' | 'akte' | 'ktp' | 'skl' | 'foto';
 type Santri = {
-  noDaftar: string; nama: string; jenjang: string; hp: string; namaWali: string;
+  noDaftar: string; nama: string; jenjang: string; hp: string; namaWali: string; panggilan?: string;
   statusBerkas: string; berkas: Record<JenisBerkas, Cek>;
 };
 
@@ -25,7 +25,7 @@ const FILTER = ['Perlu dicek', 'Kurang', 'Lengkap', 'Semua'] as const;
 function pesanWali(s: Santri): string {
   const kurang = NAMA_BERKAS.filter(([k]) => s.berkas[k].status === 'Perlu diganti')
     .map(([k, l]) => `- ${l}${s.berkas[k].catatan ? ` (${s.berkas[k].catatan})` : ''}`);
-  const salam = `Assalamu'alaikum Bapak/Ibu ${s.namaWali || ''}. Kami dari panitia PSB Pondok Pesantren Alkhairaat Tanjung Selor.`;
+  const salam = `Assalamu'alaikum ${s.panggilan || 'Bapak/Ibu'} ${s.namaWali || ''}. Kami dari panitia PSB Pondok Pesantren Alkhairaat Tanjung Selor.`;
   if (kurang.length) {
     return `${salam}\n\nBerkas pendaftaran ananda ${s.nama} (${s.noDaftar}) yang perlu diganti:\n${kurang.join('\n')}\n\nSilakan unggah ulang lewat menu Cek status di ${ALAMAT_WEB} (isi nomor pendaftaran dan nomor HP wali). Terima kasih.`;
   }

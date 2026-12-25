@@ -6,7 +6,7 @@ import { Isian, Judul, Kartu, Lencana, Pesan, Teks, Tombol } from '../ui';
 
 type Tahap = { nominal: string; bukti: string; status: string };
 type Santri = {
-  noDaftar: string; nama: string; jenjang: string; hp: string; namaWali: string;
+  noDaftar: string; nama: string; jenjang: string; hp: string; namaWali: string; panggilan?: string;
   dp: Tahap; cicilan2: Tahap; lunas: Tahap;
 };
 
@@ -14,7 +14,7 @@ const FILTER = ['Semua', 'Perlu dicek', 'Belum lunas'] as const;
 
 function pesanPengingat(s: Santri): string {
   const tahap = s.dp.status !== 'Sudah dicek' ? 'DP (cicilan 1)' : s.cicilan2.status !== 'Sudah dicek' ? 'cicilan kedua (daftar ulang)' : 'pelunasan pada hari masuk';
-  return `Assalamu'alaikum Bapak/Ibu ${s.namaWali || ''}. Kami dari panitia PSB Pondok Pesantren Alkhairaat Tanjung Selor mengingatkan pembayaran ${tahap} untuk ananda ${s.nama} (${s.noDaftar}). Pembayaran lewat transfer ke rekening jenjang ${s.jenjang}, lalu kirim buktinya lewat menu Cek status di web PSB. Terima kasih.`;
+  return `Assalamu'alaikum ${s.panggilan || 'Bapak/Ibu'} ${s.namaWali || ''}. Kami dari panitia PSB Pondok Pesantren Alkhairaat Tanjung Selor mengingatkan pembayaran ${tahap} untuk ananda ${s.nama} (${s.noDaftar}). Pembayaran lewat transfer ke rekening jenjang ${s.jenjang}, lalu kirim buktinya lewat menu Cek status di web PSB. Terima kasih.`;
 }
 
 export default function Bendahara() {

@@ -23,7 +23,7 @@ var KOLOM_WALI = [
   'PendidikanWali', 'PekerjaanWali', 'PenghasilanWali', 'EmailWali', 'NoTelpWali',
   'HPWali', 'AlamatWali', 'ProvinsiWali', 'KotaWali', 'KecamatanWali', 'KelurahanWali'
 ];
-var KOLOM_TAMBAHAN = ['NamaAyah', 'NamaIbu', 'Prestasi', 'MinatBakat'];
+var KOLOM_TAMBAHAN = ['NamaAyah', 'NamaIbu', 'Prestasi', 'MinatBakat', 'PanggilanWali'];
 
 var KOLOM = ['NoDaftar', 'Waktu', 'Jenjang']
   .concat(KOLOM_SANTRI, KOLOM_WALI, KOLOM_TAMBAHAN, [
@@ -71,6 +71,7 @@ function setup() {
   }
   if (!sh) sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME, 0);
   sh.getRange(1, 1, 1, KOLOM.length).setValues([KOLOM]).setFontWeight('bold');
+  pindahkanDataLama();
   sh.setFrozenRows(1);
   folderUtama_();
   var p = PropertiesService.getScriptProperties();
@@ -217,7 +218,7 @@ function daftarBendahara_(pin) {
     if (p.jenjang && d.Jenjang !== p.jenjang) continue;
     hasil.push({
       noDaftar: d.NoDaftar, nama: d.Nama, jenjang: d.Jenjang, hp: String(d.HPWali),
-      namaWali: d.NamaWali || d.NamaAyah || d.NamaIbu,
+      namaWali: d.NamaWali || d.NamaAyah || d.NamaIbu, panggilan: d.PanggilanWali || '',
       dp: { nominal: d.DP_Nominal, bukti: d.DP_Bukti, status: d.DP_Status },
       cicilan2: { nominal: d.C2_Nominal, bukti: d.C2_Bukti, status: d.C2_Status },
       lunas: { nominal: d.L_Nominal, bukti: d.L_Bukti, status: d.Lunas_Status }
@@ -305,7 +306,7 @@ function daftarAdmin_(pin) {
   }).map(function (d) {
     return {
       noDaftar: d.NoDaftar, nama: d.Nama, jenjang: d.Jenjang, hp: String(d.HPWali),
-      namaWali: d.NamaWali || d.NamaAyah || d.NamaIbu,
+      namaWali: d.NamaWali || d.NamaAyah || d.NamaIbu, panggilan: d.PanggilanWali || '',
       statusBerkas: d.StatusBerkas, berkas: rincianBerkas_(d, true)
     };
   });
@@ -329,6 +330,39 @@ function cekBerkas_(req) {
   var st = hitungStatusBerkas_(r.data);
   setSel_(r.row, 'StatusBerkas', st);
   return { ok: true, statusBerkas: st };
+}
+
+/* ---------- Pindah data saat kolom berubah ---------- */
+
+// Menyalin baris dari tab "Pendaftar lama ..." ke tab Pendaftar menurut nama kolom.
+// Baris yang nomor pendaftarannya sudah ada tidak disalin dua kali. Tab lama tidak dihapus.
+function pindahkanDataLama() {
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var sh = ss.getSheetByName(SHEET_NAME);
+  var ada = {};
+  semuaBaris_().forEach(function (d) { if (d.NoDaftar) ada[String(d.NoDaftar)] = true; });
+  var jumlah = 0;
+  ss.getSheets().forEach(function (lama) {
+    if (lama.getName().indexOf(SHEET_NAME + ' lama') !== 0 || lama.getLastRow() < 2) return;
+    var nilai = lama.getDataRange().getValues();
+    var head = nilai[0];
+    nilai.slice(1).forEach(function (row) {
+      var d = {};
+      head.forEach(function (h, j) { d[h] = row[j]; });
+      if (!d.NoDaftar || ada[String(d.NoDaftar)]) return;
+      sh.appendRow(KOLOM.map(function (k) {
+        var v = d[k];
+        if (v === undefined || v === null) return '';
+        // Angka berawalan nol (HP, NISN) tetap teks.
+        if (typeof v === 'string' && /^[0-9+]/.test(v)) return "'" + v;
+        return v;
+      }));
+      ada[String(d.NoDaftar)] = true;
+      jumlah++;
+    });
+  });
+  Logger.log('Baris dipindahkan: ' + jumlah);
+  return jumlah;
 }
 
 /* ---------- Pembantu ---------- */
