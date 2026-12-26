@@ -2,13 +2,17 @@ import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Berkas, panggil, pilihBerkas } from '../api';
 import { BIAYA, WARNA } from '../config';
-import { Isian, IsianRupiah, Judul, Kartu, Lencana, Pesan, Teks, Tombol } from '../ui';
+import { Isian, IsianRupiah, Judul, Kartu, Lencana, Pesan, Pilihan, Teks, Tombol } from '../ui';
 import { NAMA_BERKAS } from './Admin';
 import { teksRekening } from './BiayaJenjang';
 
 type Status = { berkas: string; dp: string; cicilan2: string; lunas: string };
 type CekBerkas = { status: string; catatan: string };
-type Hasil = { santri: { noDaftar: string; nama: string; jenjang: string }; status: Status; berkas?: Record<string, CekBerkas> };
+type DaftarUlang = { buka: boolean; status: string; alasan: string; ukuranBaju: string; noCelana: string; selesai: boolean };
+type Hasil = { santri: { noDaftar: string; nama: string; jenjang: string }; status: Status; berkas?: Record<string, CekBerkas>; daftarUlang?: DaftarUlang };
+
+const UKURAN_BAJU = ['S', 'M', 'L', 'XL', 'XXL', 'XXXL'] as const;
+const KEPUTUSAN = ['Jadi masuk pondok', 'Mengundurkan diri'] as const;
 type Ringkas = { noDaftar: string; nama: string; jenjang: string };
 type Tahap = 'dp' | 'cicilan2' | 'lunas';
 
@@ -35,6 +39,26 @@ export default function StatusLayar({ noAwal = '', hpAwal = '' }: { noAwal?: str
   const [bukti, setBukti] = useState<Berkas | null>(null);
   const [nominal, setNominal] = useState('');
   const [mengulang, setMengulang] = useState('');
+  const [keputusan, setKeputusan] = useState<(typeof KEPUTUSAN)[number] | ''>('');
+  const [ukuran, setUkuran] = useState<(typeof UKURAN_BAJU)[number] | ''>('');
+  const [celana, setCelana] = useState('');
+  const [alasan, setAlasan] = useState('');
+  const [mengirimDU, setMengirimDU] = useState(false);
+
+  async function kirimDaftarUlang() {
+    setGalat(''); setSukses('');
+    if (!keputusan) return setGalat('Pilih jadi masuk pondok atau mengundurkan diri.');
+    const masuk = keputusan === 'Jadi masuk pondok';
+    if (masuk && !ukuran) return setGalat('Pilih ukuran baju ananda.');
+    if (masuk && !celana.replace(/[^0-9]/g, '')) return setGalat('Isi nomor celana ananda.');
+    setMengirimDU(true);
+    try {
+      await panggil('daftarUlang', { noDaftar: no.trim(), hp, keputusan: masuk ? 'Masuk' : 'Mundur', ukuranBaju: ukuran, noCelana: celana, alasan });
+      setSukses(masuk ? 'Konfirmasi daftar ulang tersimpan. Terima kasih.' : 'Pengunduran diri tercatat. Hubungi admin jenjang bila keliru.');
+      await cek();
+    } catch (e: any) { setGalat(e.message); }
+    finally { setMengirimDU(false); }
+  }
 
   async function unggahUlang(jenis: string, label: string) {
     setGalat(''); setSukses('');
@@ -61,6 +85,12 @@ export default function StatusLayar({ noAwal = '', hpAwal = '' }: { noAwal?: str
         setPilihan(r.daftar);
       } else {
         setHasil(r);
+        const du: DaftarUlang | undefined = r.daftarUlang;
+        if (du) {
+          setKeputusan(du.status === 'Masuk' ? 'Jadi masuk pondok' : du.status === 'Mundur' ? 'Mengundurkan diri' : '');
+          setUkuran((UKURAN_BAJU as readonly string[]).includes(du.ukuranBaju) ? (du.ukuranBaju as any) : '');
+          setCelana(du.noCelana || ''); setAlasan(du.alasan || '');
+        }
         const st: Status = r.status;
         setTahap(!selesai(st.dp) ? 'dp' : !selesai(st.cicilan2) ? 'cicilan2' : 'lunas');
       }
@@ -162,6 +192,53 @@ export default function StatusLayar({ noAwal = '', hpAwal = '' }: { noAwal?: str
           )}
         </Kartu>
       )}
+
+      {hasil?.daftarUlang?.buka && (() => {
+        const du = hasil.daftarUlang!;
+        const c2 = hasil.status.cicilan2 === 'Sudah dicek' || hasil.status.lunas === 'Lunas';
+        const langkah: [string, boolean, string][] = [
+          ['Konfirmasi jadi masuk dan ukuran seragam', du.status === 'Masuk', du.status === 'Masuk' ? `Baju ${du.ukuranBaju}, celana no. ${du.noCelana}` : 'Isi di bawah'],
+          ['Cicilan 2 (Rp 2.500.000) sudah dicek bendahara', c2, c2 ? 'Sudah diterima' : 'Kirim bukti transfer di bawah'],
+          ['Berkas lengkap', hasil.status.berkas === 'Lengkap', hasil.status.berkas === 'Lengkap' ? 'Lengkap' : 'Lihat kelengkapan berkas di atas'],
+        ];
+        return (
+          <Kartu style={{ borderColor: WARNA.hijau, borderWidth: 2 }}>
+            <Text style={{ fontWeight: '800', fontSize: 18, color: WARNA.teks, marginBottom: 4 }}>Daftar ulang</Text>
+            {du.selesai ? (
+              <View style={{ backgroundColor: WARNA.hijauMuda, borderRadius: 12, padding: 14, marginBottom: 12 }}>
+                <Text style={{ fontWeight: '800', color: WARNA.sukses, fontSize: 16 }}>✓ Daftar ulang selesai</Text>
+                <Teks>Sampai jumpa sehari sebelum hari masuk untuk tanda tangan surat pernyataan, tes, dan pengambilan seragam. Jangan lupa membawa materai 10.000.</Teks>
+              </View>
+            ) : du.status === 'Mundur' ? (
+              <Teks style={{ marginBottom: 12, color: WARNA.bahaya }}>Ananda tercatat mengundurkan diri. Hubungi admin jenjang bila keliru.</Teks>
+            ) : (
+              <Teks lembut style={{ marginBottom: 12 }}>Selesaikan tiga hal berikut dari HP. Tidak perlu datang ke pondok.</Teks>
+            )}
+            {du.status !== 'Mundur' && langkah.map(([l, ok, ket], i) => (
+              <View key={l} style={{ flexDirection: 'row', gap: 10, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: WARNA.garis }}>
+                <Text style={{ fontWeight: '800', color: ok ? WARNA.sukses : WARNA.teksLembut, width: 20 }}>{ok ? '✓' : i + 1}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontWeight: '700', color: WARNA.teks }}>{l}</Text>
+                  <Teks lembut style={{ fontSize: 13 }}>{ket}</Teks>
+                </View>
+              </View>
+            ))}
+            <View style={{ borderTopWidth: 1, borderTopColor: WARNA.garis, marginTop: 8, paddingTop: 14 }}>
+              <Pilihan label="Keputusan" pilihan={KEPUTUSAN} nilai={keputusan} onPilih={setKeputusan} />
+              {keputusan === 'Jadi masuk pondok' && (
+                <>
+                  <Pilihan label="Ukuran baju ananda" pilihan={UKURAN_BAJU} nilai={ukuran} onPilih={setUkuran} />
+                  <Isian label="Nomor celana ananda" wajib keyboardType="numeric" placeholder="Contoh: 30" value={celana} onChangeText={(t) => setCelana(t.replace(/[^0-9]/g, '').slice(0, 2))} />
+                </>
+              )}
+              {keputusan === 'Mengundurkan diri' && (
+                <Isian label="Alasan (boleh singkat)" value={alasan} onChangeText={setAlasan} />
+              )}
+              <Tombol label={du.status ? 'Perbarui daftar ulang' : 'Simpan daftar ulang'} onPress={kirimDaftarUlang} memuat={mengirimDU} />
+            </View>
+          </Kartu>
+        );
+      })()}
 
       {hasil && belum.length > 0 && (
         <Kartu>

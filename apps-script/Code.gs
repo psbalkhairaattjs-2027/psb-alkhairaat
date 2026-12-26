@@ -31,8 +31,13 @@ var KOLOM = ['NoDaftar', 'Waktu', 'Jenjang']
     'DP_Nominal', 'DP_Bukti', 'DP_Status',
     'C2_Nominal', 'C2_Bukti', 'C2_Status',
     'Lunas_Status', 'L_Nominal', 'L_Bukti',
-    'Cek_KK', 'Cek_Akte', 'Cek_KTP', 'Cek_SKL', 'Cek_Foto'
+    'Cek_KK', 'Cek_Akte', 'Cek_KTP', 'Cek_SKL', 'Cek_Foto',
+    'DU_Status', 'DU_Alasan', 'DU_Waktu', 'UkuranBaju', 'NoCelana'
   ]);
+
+// Daftar ulang: DU_Status 'Masuk' atau 'Mundur'. Dibuka/ditutup koordinator dari halaman Admin.
+var UKURAN_BAJU = ['S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
+var TAB_FIX = 'Santri Fix';
 
 // Berkas wajib: kunci dari web -> kolom tautan, kolom hasil cek admin, nama file.
 // Isi kolom cek: 'Perlu dicek', 'Sesuai', atau 'Perlu diganti: <catatan>'.
@@ -101,6 +106,9 @@ function doPost(e) {
     if (aksi === 'masukAdmin') return json_(masukAdmin_(req.pin));
     if (aksi === 'daftarAdmin') return json_(daftarAdmin_(req.pin));
     if (aksi === 'cekBerkas') return json_(cekBerkas_(req));
+    if (aksi === 'daftarUlang') return json_(daftarUlang_(req));
+    if (aksi === 'aturDaftarUlang') return json_(aturDaftarUlang_(req));
+    if (aksi === 'buatSantriFix') return json_(buatSantriFix_(req.pin));
     return json_({ ok: false, pesan: 'Aksi tidak dikenal' });
   } catch (err) {
     return json_({ ok: false, pesan: String(err) });
@@ -169,7 +177,8 @@ function status_(noDaftar, hp) {
     status: {
       berkas: d.StatusBerkas, dp: d.DP_Status, cicilan2: d.C2_Status, lunas: d.Lunas_Status
     },
-    berkas: rincianBerkas_(d, false)
+    berkas: rincianBerkas_(d, false),
+    daftarUlang: infoDaftarUlang_(d)
   };
 }
 
@@ -307,10 +316,11 @@ function daftarAdmin_(pin) {
     return {
       noDaftar: d.NoDaftar, nama: d.Nama, jenjang: d.Jenjang, hp: String(d.HPWali),
       namaWali: d.NamaWali || d.NamaAyah || d.NamaIbu, panggilan: d.PanggilanWali || '',
-      statusBerkas: d.StatusBerkas, berkas: rincianBerkas_(d, true)
+      statusBerkas: d.StatusBerkas, berkas: rincianBerkas_(d, true),
+      daftarUlang: infoDaftarUlang_(d)
     };
   });
-  return { ok: true, peran: p, santri: hasil };
+  return { ok: true, peran: p, santri: hasil, daftarUlangBuka: daftarUlangBuka_() };
 }
 
 function cekBerkas_(req) {
@@ -330,6 +340,86 @@ function cekBerkas_(req) {
   var st = hitungStatusBerkas_(r.data);
   setSel_(r.row, 'StatusBerkas', st);
   return { ok: true, statusBerkas: st };
+}
+
+/* ---------- Daftar ulang ---------- */
+
+function daftarUlangBuka_() {
+  return PropertiesService.getScriptProperties().getProperty('DAFTAR_ULANG') === 'buka';
+}
+
+function infoDaftarUlang_(d) {
+  var c2 = String(d.C2_Status), lunas = String(d.Lunas_Status) === 'Lunas';
+  var status = String(d.DU_Status || '');
+  return {
+    buka: daftarUlangBuka_(),
+    status: status, alasan: String(d.DU_Alasan || ''),
+    ukuranBaju: String(d.UkuranBaju || ''), noCelana: String(d.NoCelana || ''),
+    selesai: status === 'Masuk' && (c2 === 'Sudah dicek' || lunas) && String(d.StatusBerkas) === 'Lengkap'
+  };
+}
+
+function daftarUlang_(req) {
+  if (!daftarUlangBuka_()) return { ok: false, pesan: 'Daftar ulang belum dibuka panitia.' };
+  var r = cariBaris_(req.noDaftar);
+  if (!r || normalHP_(r.data.HPWali) !== normalHP_(req.hp)) {
+    return { ok: false, pesan: 'Nomor pendaftaran atau nomor HP tidak cocok.' };
+  }
+  if (req.keputusan === 'Masuk') {
+    if (UKURAN_BAJU.indexOf(req.ukuranBaju) < 0) return { ok: false, pesan: 'Pilih ukuran baju.' };
+    var celana = String(req.noCelana || '').replace(/[^0-9]/g, '');
+    if (!celana) return { ok: false, pesan: 'Isi nomor celana.' };
+    setSel_(r.row, 'DU_Status', 'Masuk');
+    setSel_(r.row, 'DU_Alasan', '');
+    setSel_(r.row, 'UkuranBaju', req.ukuranBaju);
+    setSel_(r.row, 'NoCelana', "'" + celana);
+  } else if (req.keputusan === 'Mundur') {
+    setSel_(r.row, 'DU_Status', 'Mundur');
+    setSel_(r.row, 'DU_Alasan', "'" + String(req.alasan || '').trim());
+  } else {
+    return { ok: false, pesan: 'Pilih jadi masuk atau mengundurkan diri.' };
+  }
+  setSel_(r.row, 'DU_Waktu', new Date());
+  return { ok: true };
+}
+
+function aturDaftarUlang_(req) {
+  var p = peranAdmin_(req.pin);
+  if (!p || p.jenjang) return { ok: false, pesan: 'Hanya koordinator yang bisa membuka atau menutup daftar ulang.' };
+  PropertiesService.getScriptProperties().setProperty('DAFTAR_ULANG', req.buka ? 'buka' : 'tutup');
+  return { ok: true, daftarUlangBuka: !!req.buka };
+}
+
+// Tab "Santri Fix": santri yang konfirmasi masuk, urut jenjang lalu nama, dengan kolom Kamar.
+// Isi kolom Kamar yang sudah diketik panitia tetap dipertahankan saat tab dibuat ulang.
+function buatSantriFix_(pin) {
+  var p = peranAdmin_(pin);
+  if (!p || p.jenjang) return { ok: false, pesan: 'Hanya koordinator yang bisa membuat file santri fix.' };
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var tab = ss.getSheetByName(TAB_FIX) || ss.insertSheet(TAB_FIX);
+  var kamarLama = {};
+  if (tab.getLastRow() > 1) {
+    var lama = tab.getDataRange().getValues();
+    var iNo = lama[0].indexOf('No. Pendaftaran'), iKamar = lama[0].indexOf('Kamar');
+    if (iNo > -1 && iKamar > -1) lama.slice(1).forEach(function (r) { if (r[iNo]) kamarLama[String(r[iNo])] = r[iKamar]; });
+  }
+  var urutJenjang = { 'SMP putra': 1, 'SMP putri': 2, 'MA': 3 };
+  var fix = semuaBaris_().filter(function (d) { return String(d.DU_Status) === 'Masuk'; })
+    .sort(function (a, b) {
+      return (urutJenjang[a.Jenjang] || 9) - (urutJenjang[b.Jenjang] || 9) || String(a.Nama).localeCompare(String(b.Nama));
+    });
+  var judul = ['No', 'No. Pendaftaran', 'Nama', 'Jenjang', 'Jenis kelamin', 'Asal sekolah', 'Kabupaten/kota', 'Kecamatan',
+    'Ukuran baju', 'No. celana', 'Nama wali', 'HP wali', 'Berkas', 'Cicilan 2', 'Kamar'];
+  var isi = fix.map(function (d, i) {
+    var t = function (v) { v = String(v === undefined || v === null ? '' : v); return /^[0-9+]/.test(v) ? "'" + v : v; };
+    return [i + 1, d.NoDaftar, d.Nama, d.Jenjang, d.JenisKelamin, d.AsalSekolah, d.Kota, d.Kecamatan,
+      d.UkuranBaju, t(d.NoCelana), d.NamaWali, t(d.HPWali), d.StatusBerkas, d.C2_Status, kamarLama[String(d.NoDaftar)] || ''];
+  });
+  tab.clearContents();
+  tab.getRange(1, 1, 1, judul.length).setValues([judul]).setFontWeight('bold');
+  if (isi.length) tab.getRange(2, 1, isi.length, judul.length).setValues(isi);
+  tab.setFrozenRows(1);
+  return { ok: true, jumlah: isi.length, url: ss.getUrl() + '#gid=' + tab.getSheetId() };
 }
 
 /* ---------- Pindah data saat kolom berubah ---------- */
