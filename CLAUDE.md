@@ -10,7 +10,21 @@ Repository ini **Public** (syarat GitHub Pages gratis). Jangan menulis PIN, kata
 - Selalu jawab dalam Bahasa Indonesia, singkat dan jelas, tanpa istilah Inggris.
 - Kerjakan satu langkah sampai selesai sebelum pindah ke langkah berikutnya.
 - Kalau Ustadz sudah memutuskan, langsung kerjakan tanpa bertanya ulang. Kalau Ustadz bertanya atau bilang "diskusi dulu", bahas dulu sebelum mengubah apa pun.
-- Ustadz tidak punya laptop untuk coding; jangan meminta Ustadz menjalankan perintah terminal.
+- Ustadz bekerja dari PC di rumah dan laptop di luar; tetap jangan meminta Ustadz menjalankan perintah terminal (kerjakan sendiri).
+- Tanyakan seperlunya saja untuk pekerjaan berikutnya; fokus pada PSB sekarang, bukan data tahun lalu.
+
+## Kerja di dua perangkat (PC rumah dan laptop)
+
+- Sumber kebenaran: GitHub. Awal sesi: `git pull` (di perangkat yang belum punya folder proyek: clone repository ini). Selesai bekerja: commit lalu push. Jangan meninggalkan perubahan yang belum di-push, supaya perangkat lain bisa melanjutkan walau perangkat ini mati.
+- Masuk GitHub di perangkat baru (sekali): jalankan `git credential-manager github login --device --no-ui --username psbalkhairaattjs-2027` di tab terminal (kode 8 huruf muncul di sana), masukkan kode di github.com/login/device lewat Claude in Chrome, klik Authorize; kode konfirmasi dari email GitHub diketik Ustadz sendiri. Push sesudahnya dengan `GCM_INTERACTIVE=never`.
+- Backend Apps Script dan Google Sheet ada di akun Google PSB: buka lewat Claude in Chrome dengan `?authuser=psbalkhairaattjs@gmail.com` (Chrome perangkat itu harus sudah masuk akun PSB). Pasang backend: ganti isi editor (`monaco.editor.getModels()[0]`), Ctrl+S, jalankan `setup` bila kolom berubah, lalu Terapkan → Kelola deployment → Edit → Versi baru → Terapkan. Cocokkan panjang isi editor dengan berkas lokal sebelum menyimpan.
+- Berkas di luar repository ada di Google Drive akun ahmadabangjufrie (pakai konektor Drive akun itu, bukan akun SMP): folder "PSB 2027-2028" → 01 Kepanitiaan (PDF struktur panitia, catatan lengkap PSB), 02 Promosi (brosur PDF, versi dikompres). Dokumen struktur panitia yang bisa diedit: Claude Doc https://claude.ai/artifact/2nMAe4EVcjHKRRv3eZoV3w (ekspor PDF dari sana bila diminta).
+- Pratinjau lokal memakai `.claude/launch.json` di folder induk (`npm --prefix psb-alkhairaat run web -- --port 8081`), alamat http://localhost:8081/psb-alkhairaat.
+
+## Fakta PSB (dari wawancara)
+
+- Target santri baru: SMP 100, MA 50. Daya tampung asrama: SMP putra 350, MA 300, SMP putri 50 (putri hanya jenjang SMP). Semua santri wajib mukim.
+- Pendaftaran dibuka 1 Desember 2026, tanpa tanggal tutup. Tes (tulis, baca Qur'an, praktik shalat) hanya untuk pemetaan; semua pendaftar diterima.
 
 ## Alamat penting
 
