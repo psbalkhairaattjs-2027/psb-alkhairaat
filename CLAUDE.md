@@ -75,7 +75,7 @@ Selesai:
 Menunggu dari Ustadz:
 
 - Angka rincian per item biaya masuk: total Rp 7.500.000 benar, tetapi rincian dari panitia berjumlah Rp 7.450.000 (salah ketik dari data tahun lalu), jadi angka per item belum ditampilkan.
-- Jawaban resmi tanya-jawab (menjenguk, HP, jadwal pulang, dan lainnya) → `TANYA_JAWAB` di `src/config.ts`. Jangan mengarang jawaban.
+- Jawaban resmi tanya-jawab bagian B (menjenguk, HP, jadwal pulang, dan lainnya) → `TANYA_JAWAB` di `src/config.ts`. Jangan mengarang jawaban.
 
 Berikutnya (sudah disetujui arahnya):
 - Uji coba daftar dengan data contoh, lalu hapus data uji sebelum link dibagikan.
@@ -91,16 +91,17 @@ Dokumen struktur panitia (nama-nama dan uraian tugas) tidak disimpan di sini kar
 
 Perbarui bagian ini setiap selesai bekerja, sebelum push terakhir: apa yang dikerjakan, keputusan Ustadz, dan yang belum selesai. Ganti isi yang sudah tidak berlaku; tetap singkat.
 
-Terakhir diperbarui: 26 Desember 2026, dari PC.
+Terakhir diperbarui: 26 Desember 2026, dari laptop.
 
 Selesai hari ini:
 - Daftar ulang online sudah terbit dan sudah diuji Ustadz (koordinator buka/tutup, wali konfirmasi masuk dan mundur): aman. Saat ini daftar ulang DITUTUP.
 - Sheet "Data PSB 2027-2028" dibagikan ke akun Ustadz ahmadabangjufrie (Editor), supaya tab Santri Fix bisa dibuka.
 - Kotak rincian biaya: kalimat "Dapat dicicil 3 kali…" dihapus. Kotak paling bawah Beranda: ajakan "Siap mendaftarkan ananda?" + tombol Daftar sekarang dan Cek status & daftar ulang; tombol admin/bendahara di bawah "Khusus panitia".
 - Laptop sudah siap: proyek diambil dari GitHub, Git masuk akun GitHub PSB, Sheet dan Apps Script bisa dibuka lewat Claude in Chrome.
+- Tanya-jawab bagian A (5 jawaban: semua diterima, wajib asrama, cicilan, tidak tunai, lupa nomor) sudah dipasang di `TANYA_JAWAB` dan tampil di Tentang Kami.
 
-Sedang dikerjakan (di laptop):
-- Tanya-jawab (`TANYA_JAWAB`). Bagian A (semua diterima, wajib mukim, cicilan 3 × Rp 2.500.000, tidak tunai, lupa nomor) sudah benar; untuk jawaban "tidak tunai" sebut slip setoran Bank BPD Kaltimtara. Bagian B (menjenguk, HP, jadwal pulang, SPP bulanan, uang saku, sakit, laundry, barang bawaan, mundur setelah membayar) menunggu jawaban Ustadz; SPP bulanan dan pengembalian uang ditanyakan ke Pak Ketua/bendahara dulu. Jangan mengarang jawaban.
+Belum selesai:
+- Tanya-jawab bagian B (menjenguk, HP, jadwal pulang, SPP bulanan, uang saku, sakit, laundry, barang bawaan, mundur setelah membayar) menunggu jawaban Ustadz; SPP bulanan dan pengembalian uang ditanyakan ke Pak Ketua/bendahara dulu. Jangan mengarang jawaban.
 
 Keputusan Ustadz (jangan diusulkan ulang):
 - Teks "Bayar DP" di Alur pendaftaran (Beranda, langkah 1) dibiarkan apa adanya.

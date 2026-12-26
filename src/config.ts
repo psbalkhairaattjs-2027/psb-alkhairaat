@@ -73,4 +73,25 @@ export const YANG_DIDAPAT: string[] = [
 
 // Tanya-jawab wali santri: [pertanyaan, jawaban]. Hanya diisi dengan jawaban resmi panitia.
 // Selama kosong, halaman Info PSB menampilkan "segera diumumkan".
-export const TANYA_JAWAB: [string, string][] = [];
+export const TANYA_JAWAB: [string, string][] = [
+  [
+    'Apakah semua pendaftar diterima?',
+    "Ya, semua pendaftar diterima. Tes tulis, baca Al-Qur'an, dan praktik shalat hanya untuk pemetaan kelas dan pembinaan.",
+  ],
+  [
+    'Apakah santri wajib tinggal di asrama?',
+    'Ya, semua santri wajib tinggal di asrama.',
+  ],
+  [
+    'Apakah biaya masuk bisa dicicil?',
+    'Bisa, 3 kali masing-masing Rp 2.500.000: setelah mendaftar online, saat daftar ulang, dan pada hari masuk pondok. Bila ada kendala biaya, silakan hubungi admin jenjang.',
+  ],
+  [
+    'Apakah bisa membayar tunai?',
+    'Panitia tidak menerima uang tunai. Pembayaran dikirim ke rekening jenjang masing-masing. Bila Bapak/Ibu ingin membayar dengan uang tunai, panitia membantu mengisi slip setoran Bank BPD Kaltimtara, lalu bukti setorannya dikirim lewat menu Cek status.',
+  ],
+  [
+    'Bagaimana kalau lupa nomor pendaftaran?',
+    'Buka menu Cek status, kosongkan nomor pendaftaran, lalu isi nomor HP wali yang dipakai saat mendaftar.',
+  ],
+];
