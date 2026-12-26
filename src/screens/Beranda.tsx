@@ -84,11 +84,24 @@ export default function Beranda({ buka }: { buka: (l: Layar) => void }) {
       </View>
 
       <View style={{ backgroundColor: WARNA.hijauTua, borderRadius: 16, padding: 22, gap: 12 }}>
+        <Text style={{ color: WARNA.putih, fontWeight: '800', fontSize: 22, lineHeight: 28 }}>Siap mendaftarkan ananda?</Text>
+        <Text style={{ color: '#CFE7DA', lineHeight: 22 }}>
+          Pendaftaran online dari HP, cukup beberapa menit. Sudah mendaftar? Cek status, kirim bukti bayar, dan daftar ulang lewat menu Cek status.
+        </Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          <Tombol label="Daftar sekarang" jenis="emas" onPress={() => buka('daftar')} />
+          <Tombol label="Cek status & daftar ulang" jenis="garisTerang" onPress={() => buka('status')} />
+        </View>
+
+        <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.15)', marginVertical: 6 }} />
         <Text style={{ color: WARNA.putih, fontWeight: '700', fontSize: 16 }}>Butuh bantuan mengisi?</Text>
         <Text style={{ color: '#CFE7DA', lineHeight: 22 }}>
           Hubungi admin pendaftaran sesuai jenjang lewat WhatsApp:
         </Text>
         <TombolWA />
+
+        <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.15)', marginVertical: 6 }} />
+        <Text style={{ color: '#9FBFB1', fontSize: 13 }}>Khusus panitia:</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <Tombol label="Masuk admin" jenis="garisTerang" kecil onPress={() => buka('admin')} />
           <Tombol label="Masuk bendahara" jenis="garisTerang" kecil onPress={() => buka('bendahara')} />

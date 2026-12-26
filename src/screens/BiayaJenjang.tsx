@@ -35,7 +35,6 @@ export default function BiayaJenjang() {
           {!!v && <Teks>{v}</Teks>}
         </View>
       ))}
-      <Teks lembut style={{ marginTop: 6, fontSize: 13 }}>Dapat dicicil 3 kali, masing-masing Rp 2.500.000.</Teks>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
         {rekening.map((x) => (
           <View key={x.rekening!.nomor} style={{ flexGrow: 1, flexBasis: 220, backgroundColor: WARNA.latar, borderRadius: 12, padding: 14 }}>
