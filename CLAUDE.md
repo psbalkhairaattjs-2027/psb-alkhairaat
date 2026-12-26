@@ -67,4 +67,8 @@ Berikutnya (sudah disetujui arahnya):
 - Uji coba daftar dengan data contoh, lalu hapus data uji sebelum link dibagikan.
 - Halaman panitia lain sesuai usulan akses.
 
+Ditunda (dikerjakan bila Ustadz minta):
+- Akses berkas Drive untuk admin dan bendahara. Berkas santri dan bukti transfer milik akun PSB, jadi panitia yang membuka "Buka berkas" / "Lihat bukti" dengan Gmail lain akan diminta akses. Keputusan Ustadz: dibagikan per Gmail (bukan dibuka dengan link). Rencana: folder jenjang (`Berkas PSB 2027-2028/<jenjang>`) dibagikan ke Gmail admin + bendahara jenjang itu (Pelihat); Pak Ketua: semua folder + Sheet data PSB. Sheet data PSB sudah dibagikan ke akun Ustadz ahmadabangjufrie (Editor). Perlu dari Ustadz: Gmail 3 admin, 3 bendahara, Pak Ketua, dan pengurus pembagian kamar bila ada. Gmail tidak ditulis di repository ini.
+- Sambungan ke CRM (crm.professionals.ai) setelah langganan dan nomor WhatsApp pondok aktif: backend melapor kejadian (daftar baru, cek berkas, cek bayar, daftar ulang) ke Inbound Webhook CRM; alamat webhook disimpan di Properti Skrip, bukan di kode.
+
 Dokumen struktur panitia (nama-nama dan uraian tugas) tidak disimpan di sini karena repository Public.
