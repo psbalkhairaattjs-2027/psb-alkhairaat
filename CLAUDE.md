@@ -15,7 +15,7 @@ Repository ini **Public** (syarat GitHub Pages gratis). Jangan menulis PIN, kata
 
 ## Kerja di dua perangkat (PC rumah dan laptop)
 
-- Sumber kebenaran: GitHub. Awal sesi: `git pull` (di perangkat yang belum punya folder proyek: clone repository ini). Selesai bekerja: commit lalu push. Jangan meninggalkan perubahan yang belum di-push, supaya perangkat lain bisa melanjutkan walau perangkat ini mati.
+- Sumber kebenaran: GitHub. Percakapan Claude tidak ikut pindah antar perangkat; yang pindah hanya isi repository, jadi keputusan dan pekerjaan yang belum selesai ditulis di "Catatan serah terima" (paling bawah file ini). Awal sesi: `git pull`, lalu baca Catatan serah terima (di perangkat yang belum punya folder proyek: clone repository ini). Selesai bekerja: perbarui Catatan serah terima, commit, lalu push. Jangan meninggalkan perubahan yang belum di-push, supaya perangkat lain bisa melanjutkan walau perangkat ini mati.
 - Masuk GitHub di perangkat baru (sekali): jalankan `git credential-manager github login --device --no-ui --username psbalkhairaattjs-2027` di tab terminal (kode 8 huruf muncul di sana), masukkan kode di github.com/login/device lewat Claude in Chrome, klik Authorize; kode konfirmasi dari email GitHub diketik Ustadz sendiri. Push sesudahnya dengan `GCM_INTERACTIVE=never`.
 - Backend Apps Script dan Google Sheet ada di akun Google PSB: buka lewat Claude in Chrome dengan `?authuser=psbalkhairaattjs@gmail.com` (Chrome perangkat itu harus sudah masuk akun PSB). Pasang backend: ganti isi editor (`monaco.editor.getModels()[0]`), Ctrl+S, jalankan `setup` bila kolom berubah, lalu Terapkan → Kelola deployment → Edit → Versi baru → Terapkan. Cocokkan panjang isi editor dengan berkas lokal sebelum menyimpan.
 - Berkas di luar repository ada di Google Drive akun ahmadabangjufrie (pakai konektor Drive akun itu, bukan akun SMP): folder "PSB 2027-2028" → 01 Kepanitiaan (PDF struktur panitia, catatan lengkap PSB), 02 Promosi (brosur PDF, versi dikompres). Dokumen struktur panitia yang bisa diedit: Claude Doc https://claude.ai/artifact/2nMAe4EVcjHKRRv3eZoV3w (ekspor PDF dari sana bila diminta).
@@ -86,3 +86,27 @@ Ditunda (dikerjakan bila Ustadz minta):
 - Sambungan ke CRM (crm.professionals.ai) setelah langganan dan nomor WhatsApp pondok aktif: backend melapor kejadian (daftar baru, cek berkas, cek bayar, daftar ulang) ke Inbound Webhook CRM; alamat webhook disimpan di Properti Skrip, bukan di kode.
 
 Dokumen struktur panitia (nama-nama dan uraian tugas) tidak disimpan di sini karena repository Public.
+
+## Catatan serah terima
+
+Perbarui bagian ini setiap selesai bekerja, sebelum push terakhir: apa yang dikerjakan, keputusan Ustadz, dan yang belum selesai. Ganti isi yang sudah tidak berlaku; tetap singkat.
+
+Terakhir diperbarui: 26 Desember 2026, dari PC.
+
+Selesai hari ini:
+- Daftar ulang online sudah terbit dan sudah diuji Ustadz (koordinator buka/tutup, wali konfirmasi masuk dan mundur): aman. Saat ini daftar ulang DITUTUP.
+- Sheet "Data PSB 2027-2028" dibagikan ke akun Ustadz ahmadabangjufrie (Editor), supaya tab Santri Fix bisa dibuka.
+- Kotak rincian biaya: kalimat "Dapat dicicil 3 kali…" dihapus. Kotak paling bawah Beranda: ajakan "Siap mendaftarkan ananda?" + tombol Daftar sekarang dan Cek status & daftar ulang; tombol admin/bendahara di bawah "Khusus panitia".
+- Laptop sudah siap: proyek diambil dari GitHub, Git masuk akun GitHub PSB, Sheet dan Apps Script bisa dibuka lewat Claude in Chrome.
+
+Sedang dikerjakan (di laptop):
+- Tanya-jawab (`TANYA_JAWAB`). Bagian A (semua diterima, wajib mukim, cicilan 3 × Rp 2.500.000, tidak tunai, lupa nomor) sudah benar; untuk jawaban "tidak tunai" sebut slip setoran Bank BPD Kaltimtara. Bagian B (menjenguk, HP, jadwal pulang, SPP bulanan, uang saku, sakit, laundry, barang bawaan, mundur setelah membayar) menunggu jawaban Ustadz; SPP bulanan dan pengembalian uang ditanyakan ke Pak Ketua/bendahara dulu. Jangan mengarang jawaban.
+
+Keputusan Ustadz (jangan diusulkan ulang):
+- Teks "Bayar DP" di Alur pendaftaran (Beranda, langkah 1) dibiarkan apa adanya.
+- Akses berkas Drive untuk admin/bendahara: per Gmail, ditunda sampai Ustadz minta.
+- Nama depan dan nama belakang diisi wali sendiri (tidak otomatis).
+
+Data yang jangan dihapus tanpa izin:
+- SMPA-001 di tab Pendaftar: data uji Ustadz untuk presentasi ke Pak Ketua.
+- Tab "Pendaftar lama …" di Sheet: cadangan otomatis saat kolom berubah; boleh dibersihkan nanti atas izin Ustadz.
