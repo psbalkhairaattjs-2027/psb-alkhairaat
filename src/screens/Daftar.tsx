@@ -290,9 +290,9 @@ export default function Daftar({ selesai, keAtas }: { selesai: (no: string, hp: 
 
       {langkah === 3 && (
         <Kartu>
-          <Text style={{ fontWeight: '700', fontSize: 17, marginBottom: 4, color: WARNA.teks }}>Pembayaran DP (cicilan 1)</Text>
+          <Text style={{ fontWeight: '700', fontSize: 17, marginBottom: 4, color: WARNA.teks }}>Pembayaran cicilan 1</Text>
           <Teks lembut style={{ marginBottom: 12 }}>
-            Transfer DP minimal 50% ke rekening jenjang yang dipilih, lalu unggah buktinya. Jika tidak mampu, boleh kurang dari 50%. Belum sempat transfer? Pendaftaran tetap bisa dikirim, dan bukti DP diunggah nanti lewat menu Cek status.
+            Transfer cicilan pertama sebesar Rp 2.500.000 ke rekening jenjang yang dipilih, lalu unggah bukti transfernya. Jika ada kendala biaya, silakan hubungi admin jenjang. Belum sempat transfer? Pendaftaran tetap dapat dikirim, dan bukti transfer bisa diunggah nanti melalui menu Cek status.
           </Teks>
           {(() => {
             const b = BIAYA.find((x) => x.jenjang === jenjang);

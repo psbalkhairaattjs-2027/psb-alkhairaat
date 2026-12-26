@@ -8,7 +8,7 @@ import {
 } from '../info';
 import { Kartu, Teks, Tombol } from '../ui';
 import type { Layar } from '../../App';
-import BiayaJenjang from './BiayaJenjang';
+import BiayaJenjang, { CATATAN_BAYAR, DaftarCicilan } from './BiayaJenjang';
 
 const FOTO = {
   sampul: require('../../assets/brosur/santri-depan-sekolah.jpg'),
@@ -297,23 +297,10 @@ export default function Info({ buka }: { buka: (l: Layar) => void }) {
             <Teks lembut style={{ marginTop: 8 }}>Materai 10.000 dibawa saat menandatangani surat pernyataan, sehari sebelum hari masuk.</Teks>
           </Kartu>
           <Kartu style={{ flex: 1 }}>
-            <Text style={{ fontWeight: '800', fontSize: 17, color: WARNA.teks, marginBottom: 4 }}>Bayar bisa dicicil 3 kali</Text>
-            <Teks lembut style={{ marginBottom: 4 }}>Wajib transfer ke rekening jenjang masing-masing. Panitia tidak menerima uang tunai.</Teks>
-            {[
-              ['Setelah daftar', 'DP minimal 50%. Jika tidak mampu, boleh kurang.'],
-              ['Daftar ulang', 'Cicilan kedua, dua minggu sebelum masuk.'],
-              ['Hari masuk', 'Wajib lunas.'],
-            ].map(([a, b], i) => (
-              <View key={a} style={{ backgroundColor: WARNA.latar, borderRadius: 12, padding: 12, marginTop: 8, flexDirection: 'row', gap: 12 }}>
-                <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: WARNA.hijau, alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ color: WARNA.putih, fontWeight: '800', fontSize: 13 }}>{i + 1}</Text>
-                </View>
-                <Teks style={{ flex: 1 }}><Text style={{ fontWeight: '700' }}>{a}: </Text>{b}</Teks>
-              </View>
-            ))}
-            <Teks lembut style={{ marginTop: 10 }}>
-              Ingin bayar tunai? Petugas membantu mengisi slip setoran Bank BPD. Bukti transfer atau setoran dikirim lewat menu Cek status.
-            </Teks>
+            <Text style={{ fontWeight: '800', fontSize: 17, color: WARNA.teks, marginBottom: 4 }}>Pembayaran dapat dicicil 3 kali</Text>
+            <Teks lembut style={{ marginBottom: 10 }}>Masing-masing Rp 2.500.000, melalui transfer ke rekening jenjang ananda.</Teks>
+            <DaftarCicilan ringkas />
+            <Teks lembut style={{ marginTop: 10, fontSize: 13 }}>{CATATAN_BAYAR} Bukti transfer atau setoran dikirim melalui menu Cek status.</Teks>
           </Kartu>
         </View>
       </Bagian>

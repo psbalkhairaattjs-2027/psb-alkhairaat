@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { BIAYA, WARNA } from '../config';
+import { BIAYA, CICILAN, WARNA } from '../config';
 import { Kartu, Teks } from '../ui';
 
 // Teks rekening: "Bank X 123 a.n. Y" (nama bank hanya bila sudah diisi).
@@ -35,7 +35,7 @@ export default function BiayaJenjang() {
           {!!v && <Teks>{v}</Teks>}
         </View>
       ))}
-      <Teks lembut style={{ marginTop: 6, fontSize: 13 }}>Boleh dicicil 3 kali: DP setelah daftar, cicilan kedua saat daftar ulang, lunas pada hari masuk.</Teks>
+      <Teks lembut style={{ marginTop: 6, fontSize: 13 }}>Dapat dicicil 3 kali, masing-masing Rp 2.500.000.</Teks>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
         {rekening.map((x) => (
           <View key={x.rekening!.nomor} style={{ flexGrow: 1, flexBasis: 220, backgroundColor: WARNA.latar, borderRadius: 12, padding: 14 }}>
@@ -48,3 +48,30 @@ export default function BiayaJenjang() {
     </Kartu>
   );
 }
+
+// Daftar tiga cicilan, dipakai di Beranda dan Tentang Kami.
+export function DaftarCicilan({ ringkas }: { ringkas?: boolean }) {
+  return (
+    <View style={{ gap: 8 }}>
+      {CICILAN.map(([nama, kapan, nominal], i) => (
+        <View key={nama} style={{ backgroundColor: WARNA.latar, borderRadius: 12, padding: ringkas ? 12 : 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: WARNA.hijau, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ color: WARNA.putih, fontWeight: '800', fontSize: 13 }}>{i + 1}</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontWeight: '700', color: WARNA.teks }}>{nama}</Text>
+            <Teks lembut style={{ fontSize: 13 }}>{kapan}</Teks>
+          </View>
+          <Text style={{ fontWeight: '800', color: WARNA.hijau, fontSize: ringkas ? 14 : 16 }}>{nominal}</Text>
+        </View>
+      ))}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 14, paddingTop: 4 }}>
+        <Text style={{ fontWeight: '700', color: WARNA.teks }}>Jumlah</Text>
+        <Text style={{ fontWeight: '800', color: WARNA.teks, fontSize: ringkas ? 14 : 16 }}>Rp 7.500.000</Text>
+      </View>
+    </View>
+  );
+}
+
+export const CATATAN_BAYAR =
+  'Panitia tidak menerima pembayaran tunai. Bagi wali yang ingin membayar tunai, petugas siap membantu mengisi slip setoran di Bank BPD Kaltimtara. Jika ada kendala biaya, silakan hubungi admin jenjang.';

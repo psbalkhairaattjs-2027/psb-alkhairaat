@@ -4,7 +4,7 @@ import { TAHUN_AJARAN, WARNA } from '../config';
 import TombolWA from './TombolWA';
 import { Judul, Kartu, Teks, Tombol } from '../ui';
 import type { Layar } from '../../App';
-import BiayaJenjang from './BiayaJenjang';
+import BiayaJenjang, { CATATAN_BAYAR, DaftarCicilan } from './BiayaJenjang';
 
 const ALUR = [
   ['Daftar online', 'Isi data santri dan wali, prestasi, hobi, minat dan bakat. Unggah KK, akte, KTP orang tua, SKL, dan foto. Bayar DP.'],
@@ -60,25 +60,17 @@ export default function Beranda({ buka }: { buka: (l: Layar) => void }) {
         ))}
       </View>
 
-      <Kartu style={{ marginBottom: 24 }}>
-        <Judul>Pembayaran bisa dicicil 3 kali</Judul>
-        <Teks lembut style={{ marginBottom: 12 }}>
-          Semua pembayaran lewat transfer ke rekening masing-masing jenjang. Panitia tidak menerima uang tunai. Ingin bayar tunai? Petugas membantu mengisi slip setoran Bank BPD.
-        </Teks>
-        {[
-          ['Setelah daftar', 'DP minimal 50% (boleh kurang jika tidak mampu)'],
-          ['Daftar ulang', 'Cicilan kedua'],
-          ['Hari masuk', 'Lunas'],
-        ].map(([a, b], i) => (
-          <View key={a} style={{ backgroundColor: WARNA.latar, borderRadius: 12, padding: 14, marginTop: 8, flexDirection: 'row', gap: 12 }}>
-            <Text style={{ fontWeight: '700', color: WARNA.hijau }}>{i + 1}</Text>
-            <Teks style={{ flex: 1 }}><Text style={{ fontWeight: '700' }}>{a}: </Text>{b}</Teks>
-          </View>
-        ))}
-      </Kartu>
-
       <Judul>Rincian biaya dan rekening</Judul>
       <BiayaJenjang />
+
+      <Kartu style={{ marginBottom: 24 }}>
+        <Judul>Pembayaran dapat dicicil 3 kali</Judul>
+        <Teks lembut style={{ marginBottom: 12 }}>
+          Biaya masuk Rp 7.500.000 dapat dibayar dalam tiga kali cicilan, masing-masing Rp 2.500.000, melalui transfer ke rekening jenjang ananda.
+        </Teks>
+        <DaftarCicilan />
+        <Teks lembut style={{ marginTop: 12, fontSize: 13 }}>{CATATAN_BAYAR}</Teks>
+      </Kartu>
 
       <Judul>Jadwal penting</Judul>
       <Teks lembut style={{ marginBottom: 12 }}>Tanggal perkiraan, menunggu kalender 2027/2028.</Teks>

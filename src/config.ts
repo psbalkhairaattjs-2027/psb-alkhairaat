@@ -51,6 +51,13 @@ const RINCIAN_MASUK: [string, string][] = [
 const REK_SMP = { bank: 'Bank BPD Kaltimtara', nomor: '0072206053', atasNama: 'SMP AL-KHAIRAAT' };
 const REK_MA = { bank: 'Bank BPD Kaltimtara', nomor: '0072206045', atasNama: 'MA AL-KHAIRAAT' };
 
+// Tiga cicilan biaya masuk (jumlahnya Rp 7.500.000): [cicilan, kapan, nominal].
+export const CICILAN: [string, string, string][] = [
+  ['Cicilan 1', 'Setelah mendaftar online', 'Rp 2.500.000'],
+  ['Cicilan 2', 'Saat daftar ulang, sekitar dua minggu sebelum masuk', 'Rp 2.500.000'],
+  ['Cicilan 3', 'Pada hari masuk pondok', 'Rp 2.500.000'],
+];
+
 export const BIAYA: RincianBiaya[] = [
   { jenjang: 'SMP putra', total: 'Rp 7.500.000', rincian: RINCIAN_MASUK, rekening: REK_SMP },
   { jenjang: 'SMP putri', total: 'Rp 7.500.000', rincian: RINCIAN_MASUK, rekening: REK_SMP },

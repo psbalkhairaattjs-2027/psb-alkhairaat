@@ -13,9 +13,9 @@ type Ringkas = { noDaftar: string; nama: string; jenjang: string };
 type Tahap = 'dp' | 'cicilan2' | 'lunas';
 
 const NAMA_TAHAP: Record<Tahap, string> = {
-  dp: 'DP (cicilan 1)',
-  cicilan2: 'Cicilan kedua (daftar ulang)',
-  lunas: 'Pelunasan (hari masuk)',
+  dp: 'Cicilan 1 (setelah daftar)',
+  cicilan2: 'Cicilan 2 (daftar ulang)',
+  lunas: 'Cicilan 3 (hari masuk)',
 };
 
 function selesai(st: string) {

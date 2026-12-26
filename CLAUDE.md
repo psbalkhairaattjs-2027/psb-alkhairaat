@@ -40,7 +40,7 @@ Repository ini **Public** (syarat GitHub Pages gratis). Jangan menulis PIN, kata
 - Sehari sebelum masuk (perkiraan 28 Juni 2027): surat pernyataan bermaterai, tes (tulis, baca Qur'an, praktik shalat), ambil seragam; bordir oleh wali sendiri.
 - Hari masuk (perkiraan 29–30 Juni 2027): pelunasan, terima kasur, ranjang, lemari, masuk asrama.
 - Pendaftaran dibuka 1 Desember 2026. Tanggal lain masih perkiraan, menunggu kalender 2027/2028.
-- Pembayaran dicicil 3 kali: (1) setelah mengisi Google Form/web pendaftaran: DP minimal 50%, boleh kurang jika tidak mampu; (2) daftar ulang: cicilan kedua; (3) hari masuk: lunas.
+- Biaya masuk Rp 7.500.000, dicicil 3 kali masing-masing Rp 2.500.000 (`CICILAN` di `src/config.ts`): (1) setelah daftar online; (2) daftar ulang; (3) hari masuk = lunas. Ada kendala biaya: hubungi admin jenjang. Di Beranda, rincian biaya tampil di atas, cicilan di bawahnya.
 - Wajib transfer ke rekening masing-masing jenjang; panitia tidak menerima tunai. Yang ingin tunai dibantu mengisi slip setoran Bank BPD, lalu kirim bukti.
 - Berkas dicek 3 admin WA per jenjang (halaman Admin): tiap berkas Sesuai / Perlu diganti + catatan; status berkas Lengkap / Kurang / Perlu dicek otomatis. Wali melihat hasilnya dan unggah ulang berkas yang ditolak di menu Cek status (file lama tetap di Drive).
 - Pembayaran cukup klik per tahap (Cocok / Tidak cocok); Cocok pada tahap pelunasan = Lunas. Tidak ada input nominal oleh bendahara.

@@ -13,7 +13,7 @@ type Santri = {
 const FILTER = ['Semua', 'Perlu dicek', 'Belum lunas'] as const;
 
 function pesanPengingat(s: Santri): string {
-  const tahap = s.dp.status !== 'Sudah dicek' ? 'DP (cicilan 1)' : s.cicilan2.status !== 'Sudah dicek' ? 'cicilan kedua (daftar ulang)' : 'pelunasan pada hari masuk';
+  const tahap = s.dp.status !== 'Sudah dicek' ? 'cicilan 1 (Rp 2.500.000)' : s.cicilan2.status !== 'Sudah dicek' ? 'cicilan 2 saat daftar ulang (Rp 2.500.000)' : 'cicilan 3 pada hari masuk (Rp 2.500.000)';
   return `Assalamu'alaikum ${s.panggilan || 'Bapak/Ibu'} ${s.namaWali || ''}. Kami dari panitia PSB Pondok Pesantren Alkhairaat Tanjung Selor mengingatkan pembayaran ${tahap} untuk ananda ${s.nama} (${s.noDaftar}). Pembayaran lewat transfer ke rekening jenjang ${s.jenjang}, lalu kirim buktinya lewat menu Cek status di web PSB. Terima kasih.`;
 }
 
@@ -77,7 +77,7 @@ export default function Bendahara() {
       </View>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        {[['Pendaftar', jumlah.total], ['Sudah DP', jumlah.dp], ['Perlu dicek', jumlah.cek], ['Lunas', jumlah.lunas]].map(([l, n]) => (
+        {[['Pendaftar', jumlah.total], ['Cicilan 1 masuk', jumlah.dp], ['Perlu dicek', jumlah.cek], ['Lunas', jumlah.lunas]].map(([l, n]) => (
           <View key={String(l)} style={{ flexGrow: 1, flexBasis: 140, backgroundColor: WARNA.hijauMuda, borderRadius: 12, padding: 14 }}>
             <Text style={{ color: WARNA.teksLembut, fontSize: 13 }}>{l}</Text>
             <Text style={{ color: WARNA.teks, fontSize: 24, fontWeight: '700' }}>{n}</Text>
@@ -103,7 +103,7 @@ export default function Bendahara() {
             <Text style={{ fontWeight: '700', fontSize: 16, color: WARNA.teks }}>{s.nama}</Text>
             <Teks lembut style={{ fontSize: 13 }}>{s.noDaftar} · {s.jenjang} · Wali: {s.namaWali || '-'}</Teks>
           </View>
-          {([['DP', 'dp', s.dp], ['Cicilan 2', 'cicilan2', s.cicilan2], ['Pelunasan', 'lunas', s.lunas]] as const).map(([label, kunci, t]) => (
+          {([['Cicilan 1', 'dp', s.dp], ['Cicilan 2', 'cicilan2', s.cicilan2], ['Cicilan 3 (lunas)', 'lunas', s.lunas]] as const).map(([label, kunci, t]) => (
             <View key={kunci} style={{ borderTopWidth: 1, borderTopColor: WARNA.garis, paddingTop: 10, gap: 8 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <Teks>{label}{t.nominal ? ` · Rp${Number(t.nominal).toLocaleString('id-ID')}` : ''}</Teks>
