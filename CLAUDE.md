@@ -100,9 +100,11 @@ Selesai (26–30 Desember 2026):
 - Laptop sudah siap: proyek diambil dari GitHub, Git masuk akun GitHub PSB, Sheet dan Apps Script bisa dibuka lewat Claude in Chrome.
 - Tanya-jawab bagian A (5 jawaban: semua diterima, wajib asrama, cicilan, tidak tunai, lupa nomor) sudah dipasang di `TANYA_JAWAB` dan tampil di Tentang Kami.
 - Video cara mendaftar versi animasi (tegak, 4 menit 38 detik, teks, suara animasi dan musik lembut, data contoh, semua kolom terisi, pembayaran langsung lunas) selesai dibuat; menunggu penilaian Ustadz. Keputusan Ustadz: tanpa suara orang/AI, tetapi pakai suara animasi; durasi 4–5 menit. Hanya ada di laptop, folder `video/` (tidak masuk repository). Buat ulang: jalankan web di port 8081, ubah adegan di `animasi.js` atau suara di `bunyi.js`, lalu `node animasi.js uji` → `node bunyi.js` → `node animasi.js penuh` (`FFMPEG` = alamat ffmpeg.exe).
+- Video cara daftar ulang (2 menit 40 detik, gaya dan suara animasi sama) selesai dibuat sebagai berkas terpisah (keputusan Ustadz: tidak digabung dengan video pendaftaran); menunggu penilaian Ustadz. Di laptop, folder `video/`. Buat ulang: `node daftar-ulang.js uji` → `node bunyi.js psb-daftarulang` → `node daftar-ulang.js penuh`.
 
 Belum selesai:
 - Tanya-jawab bagian B (menjenguk, HP, jadwal pulang, SPP bulanan, uang saku, sakit, laundry, barang bawaan, mundur setelah membayar) menunggu jawaban Ustadz; SPP bulanan dan pengembalian uang ditanyakan ke Pak Ketua/bendahara dulu. Jangan mengarang jawaban.
+- Cek status: pesan berhasil (konfirmasi daftar ulang, bukti terkirim, unggah ulang) langsung terhapus karena `cek()` mengosongkan `sukses` (`src/screens/Status.tsx`). Data tetap tersimpan; belum diperbaiki, menunggu persetujuan Ustadz.
 
 Keputusan Ustadz (jangan diusulkan ulang):
 - Teks "Bayar DP" di Alur pendaftaran (Beranda, langkah 1) dibiarkan apa adanya.
