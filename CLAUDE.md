@@ -99,7 +99,7 @@ Selesai (26–30 Desember 2026):
 - Kotak rincian biaya: kalimat "Dapat dicicil 3 kali…" dihapus. Kotak paling bawah Beranda: ajakan "Siap mendaftarkan ananda?" + tombol Daftar sekarang dan Cek status & daftar ulang; tombol admin/bendahara di bawah "Khusus panitia".
 - Laptop sudah siap: proyek diambil dari GitHub, Git masuk akun GitHub PSB, Sheet dan Apps Script bisa dibuka lewat Claude in Chrome.
 - Tanya-jawab bagian A (5 jawaban: semua diterima, wajib asrama, cicilan, tidak tunai, lupa nomor) sudah dipasang di `TANYA_JAWAB` dan tampil di Tentang Kami.
-- Video cara mendaftar (tegak, 1 menit 32 detik, teks tanpa suara, data contoh) selesai dibuat. Video dan perekamnya hanya ada di laptop, folder `video/` (tidak masuk repository). Suara Ustadz bisa ditambahkan bila diminta.
+- Video cara mendaftar versi bersuara (tegak, 7 menit 31 detik, suara AI, efek suara, data contoh, pembayaran langsung lunas) selesai dibuat; menunggu penilaian Ustadz. Hanya ada di laptop, folder `video/` (tidak masuk repository). Buat ulang: ubah `naskah.js`, jalankan web di port 8081, lalu `suara.js` → `rekam.js uji` → `campur.js` → `rekam.js penuh`. Lisensi suara AI (Piper id_ID news_tts): CC BY-NC-SA, hanya nonkomersial.
 
 Belum selesai:
 - Tanya-jawab bagian B (menjenguk, HP, jadwal pulang, SPP bulanan, uang saku, sakit, laundry, barang bawaan, mundur setelah membayar) menunggu jawaban Ustadz; SPP bulanan dan pengembalian uang ditanyakan ke Pak Ketua/bendahara dulu. Jangan mengarang jawaban.
