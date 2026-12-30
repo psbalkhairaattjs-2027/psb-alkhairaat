@@ -91,14 +91,15 @@ Dokumen struktur panitia (nama-nama dan uraian tugas) tidak disimpan di sini kar
 
 Perbarui bagian ini setiap selesai bekerja, sebelum push terakhir: apa yang dikerjakan, keputusan Ustadz, dan yang belum selesai. Ganti isi yang sudah tidak berlaku; tetap singkat.
 
-Terakhir diperbarui: 26 Desember 2026, dari laptop.
+Terakhir diperbarui: 30 Desember 2026, dari laptop.
 
-Selesai hari ini:
+Selesai (26–30 Desember 2026):
 - Daftar ulang online sudah terbit dan sudah diuji Ustadz (koordinator buka/tutup, wali konfirmasi masuk dan mundur): aman. Saat ini daftar ulang DITUTUP.
 - Sheet "Data PSB 2027-2028" dibagikan ke akun Ustadz ahmadabangjufrie (Editor), supaya tab Santri Fix bisa dibuka.
 - Kotak rincian biaya: kalimat "Dapat dicicil 3 kali…" dihapus. Kotak paling bawah Beranda: ajakan "Siap mendaftarkan ananda?" + tombol Daftar sekarang dan Cek status & daftar ulang; tombol admin/bendahara di bawah "Khusus panitia".
 - Laptop sudah siap: proyek diambil dari GitHub, Git masuk akun GitHub PSB, Sheet dan Apps Script bisa dibuka lewat Claude in Chrome.
 - Tanya-jawab bagian A (5 jawaban: semua diterima, wajib asrama, cicilan, tidak tunai, lupa nomor) sudah dipasang di `TANYA_JAWAB` dan tampil di Tentang Kami.
+- Video cara mendaftar (tegak, 1 menit 32 detik, teks tanpa suara, data contoh) selesai dibuat. Video dan perekamnya hanya ada di laptop, folder `video/` (tidak masuk repository). Suara Ustadz bisa ditambahkan bila diminta.
 
 Belum selesai:
 - Tanya-jawab bagian B (menjenguk, HP, jadwal pulang, SPP bulanan, uang saku, sakit, laundry, barang bawaan, mundur setelah membayar) menunggu jawaban Ustadz; SPP bulanan dan pengembalian uang ditanyakan ke Pak Ketua/bendahara dulu. Jangan mengarang jawaban.
